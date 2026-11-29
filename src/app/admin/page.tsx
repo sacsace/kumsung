@@ -61,7 +61,6 @@ export default function AdminPage() {
   const [storageRailway, setStorageRailway] = useState(false);
   const [savedAt, setSavedAt] = useState("");
   const [dirty, setDirty] = useState(false);
-  const [editorKey, setEditorKey] = useState(0);
   const saveInFlight = useRef(false);
   const [loadError, setLoadError] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
@@ -197,13 +196,14 @@ export default function AdminPage() {
     }
   }
 
-  async function persistContent(next: SiteContent) {
-    if (saveInFlight.current || authBusy) return;
+  const persistContent = useCallback(async (next: SiteContent) => {
+    if (saveInFlight.current || authBusy || contentRef.current !== next) return;
+    const snapshot = JSON.stringify(next);
+    if (snapshot === savedRef.current) return;
     saveInFlight.current = true;
     setSaving(true);
     setStatusKey("");
     try {
-      const snapshot = JSON.stringify(next);
       const res = await fetch("/api/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -219,7 +219,13 @@ export default function AdminPage() {
       saveInFlight.current = false;
       setSaving(false);
     }
-  }
+  }, [authBusy]);
+
+  useEffect(() => {
+    if (!authed || !content || !dirty || saving || authBusy || statusKey === "failed") return;
+    const timer = window.setTimeout(() => void persistContent(content), 400);
+    return () => window.clearTimeout(timer);
+  }, [authed, content, dirty, saving, authBusy, statusKey, persistContent]);
 
   function buildNextContent(next: LocaleContent): SiteContent | null {
     const current = contentRef.current;
@@ -234,28 +240,6 @@ export default function AdminPage() {
     setContent(nextContent);
     setDirty(JSON.stringify(nextContent) !== savedRef.current);
     setStatusKey("");
-  }
-
-  async function saveNow() {
-    const next = contentRef.current;
-    if (!next || saving) return;
-    if (hasOpenItemDraft()) {
-      window.alert(t.applyItemBeforePublish);
-      return;
-    }
-    await persistContent(next);
-  }
-
-  function discardChanges() {
-    if (!savedRef.current || !window.confirm(
-      editLocale === "ko" ? "저장하지 않은 모든 언어의 변경사항을 취소할까요?" : "Discard unpublished changes across all languages?",
-    )) return;
-    const next = JSON.parse(savedRef.current) as SiteContent;
-    contentRef.current = next;
-    setContent(next);
-    setDirty(false);
-    setStatusKey("");
-    setEditorKey((value) => value + 1);
   }
 
   if (loadError) {
@@ -494,22 +478,16 @@ export default function AdminPage() {
                     >
                       {editLocale === "ko" ? "공개 페이지" : "Published page"}
                     </Link>}
-                    <button
-                      type="button"
-                      onClick={discardChanges}
-                      disabled={!dirty || saving || authBusy}
-                      className={styles.secondary}
-                    >
-                      {t.discard}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void saveNow()}
-                      disabled={!dirty || saving || authBusy}
-                      className={styles.primary}
-                    >
-                      {saving ? t.saving : editLocale === "ko" ? "저장 및 게시" : "Save and publish"}
-                    </button>
+                    {statusKey === "failed" && (
+                      <button
+                        type="button"
+                        onClick={() => setStatusKey("")}
+                        disabled={authBusy}
+                        className={styles.secondary}
+                      >
+                        {editLocale === "ko" ? "저장 다시 시도" : "Retry saving"}
+                      </button>
+                    )}
                   </div>
                 </>
               ) : null}
@@ -565,7 +543,7 @@ export default function AdminPage() {
           </div>
         ) : (
         <div className="px-3 py-5 sm:px-4 md:px-6 md:py-6 lg:px-8">
-            <div key={`${editLocale}-${editorKey}`} className={styles.editorStack}>
+            <div key={editLocale} className={styles.editorStack}>
               {editingContent && (
                 <p className="border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--muted)]">
                   {t.languageFallbackHint}
@@ -739,8 +717,6 @@ export default function AdminPage() {
               )}
 
               {section === "clients" && (
-                <>
-                <p className="text-sm text-[var(--muted)]">{t.clientsUnpublished}</p>
                 <ClientsEditor
                   ui={t}
                   clients={
@@ -752,7 +728,6 @@ export default function AdminPage() {
                   }
                   onChange={(clients) => updateLocale({ ...localeContent, clients })}
                 />
-                </>
               )}
 
               {section === "team" && (

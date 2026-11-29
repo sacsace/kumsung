@@ -1,4 +1,14 @@
-import type { Locale, LocaleContent, SiteContent } from "@/lib/types";
+import type { ClientItem, Locale, LocaleContent, SiteContent } from "@/lib/types";
+
+const legacyClientLabels: Partial<Record<string, string[]>> = {
+  "c-1": ["주택", "House"],
+  "c-2": ["문화", "Culture"],
+  "c-3": ["업무", "Work"],
+};
+
+function withoutClientPlaceholders(items: ClientItem[] = []) {
+  return items.filter(({ id, name }) => !legacyClientLabels[id]?.includes(name.trim()));
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -43,5 +53,17 @@ function withFallback(primary: unknown, secondary: unknown): unknown {
 
 /** Public presentation only. The CMS continues to edit and save each locale separately. */
 export function resolveLocaleContent(content: SiteContent, locale: Locale): LocaleContent {
-  return withFallback(content[locale], content[locale === "ko" ? "en" : "ko"]) as LocaleContent;
+  const primary = content[locale];
+  const secondary = content[locale === "ko" ? "en" : "ko"];
+  const resolved = withFallback(primary, secondary) as LocaleContent;
+  if (resolved.clients) {
+    resolved.clients = {
+      ...resolved.clients,
+      items: withFallback(
+        withoutClientPlaceholders(primary.clients?.items),
+        withoutClientPlaceholders(secondary.clients?.items),
+      ) as ClientItem[],
+    };
+  }
+  return resolved;
 }

@@ -40,10 +40,10 @@ export type ServicesCopy = {
 const ko: ServicesCopy = {
   label: "Practice",
   title: "서비스",
-  lead: "건축, 실내, 외부 공간을 설계합니다. 상담에서 프로젝트 범위를 정하고 배치, 평면, 재료와 도면을 구체화합니다.",
+  lead: "건축·공장·실내·외부 공간을 설계하고 건축 인허가 업무를 지원합니다. 대지와 사용 목적을 검토해 설계 범위를 정하고, 배치와 평면부터 재료와 도면까지 구체화합니다.",
   offeringsLabel: "업무",
   offeringsTitle: "설계 분야",
-  offeringsLead: "프로젝트의 용도와 대지 조건에 맞춰 필요한 설계 범위를 함께 정합니다.",
+  offeringsLead: "신축·증축·개축에 필요한 설계와 인허가 업무를 프로젝트의 용도, 현장 조건, 일정에 맞춰 협의합니다.",
   equipmentLabel: "Studies",
   equipmentTitle: "제품 및 기술 자료",
   equipmentLead: "제품별 사양과 설치·유지관리 자료를 확인할 수 있습니다.",
@@ -54,19 +54,29 @@ const ko: ServicesCopy = {
   ctaButton: "프로젝트 문의",
   offerings: [
     {
-      "id": "architecture",
-      "title": "건축 설계",
-      "description": "신축·증축·개축에 필요한 배치, 평면, 입면과 구조 계획을 제안합니다. 주택, 업무 공간, 상업시설과 문화시설을 다룹니다."
+      id: "architecture",
+      title: "건축 설계",
+      description: "주택, 업무 공간, 상업시설, 문화시설의 신축·증축·개축을 계획합니다. 대지의 진입 조건과 채광을 살펴 건물의 배치, 층별 공간 구성, 입면과 구조 계획을 제안합니다."
     },
     {
-      "id": "interior",
-      "title": "실내 설계",
-      "description": "사무실, 상점, 주거 공간의 배치와 동선을 계획하고 재료, 조명, 가구를 제안합니다."
+      id: "interior",
+      title: "실내 설계",
+      description: "사무실, 상점, 주거 공간에서 사람이 이동하고 머무는 방식을 살핍니다. 필요한 기능에 맞춰 공간을 배치하고 재료, 조명, 가구 계획을 구체화합니다."
     },
     {
-      "id": "between",
-      "title": "외부 공간 설계",
-      "description": "마당, 진입로, 건물과 거리가 만나는 외부 공간을 설계합니다."
+      id: "between",
+      title: "외부 공간 설계",
+      description: "마당, 진입로, 보행 공간이 건물과 자연스럽게 이어지도록 계획합니다. 차량과 보행자의 동선을 검토하고, 외부 공간의 쓰임에 맞춰 포장과 휴게 공간의 배치를 제안합니다."
+    },
+    {
+      id: "factory-design",
+      title: "공장 설계",
+      description: "생산 공정과 설비 배치, 원자재 반입부터 완제품 출하까지의 흐름을 고려해 공장 배치와 평면을 계획합니다. 작업자와 차량의 동선, 적재·보관 공간, 설비 점검과 향후 증설에 필요한 여유 공간도 함께 검토합니다."
+    },
+    {
+      id: "permitting",
+      title: "건축 인허가",
+      description: "사업 초기에는 대지와 건축물의 용도에 따라 필요한 인허가 절차와 제출 자료를 검토합니다. 협의한 업무 범위에 맞춰 신청 도면과 서류를 준비하고, 관계 기관의 협의와 보완 요청에 대응합니다."
     }
   ],
   equipment: [
@@ -94,10 +104,10 @@ const ko: ServicesCopy = {
 const en: ServicesCopy = {
   label: "Practice",
   title: "Services",
-  lead: "We design buildings, interiors, and outdoor spaces. We agree on the scope with you, then develop the site layout, floor plans, materials, and drawings.",
+  lead: "We design buildings, factories, interiors, and outdoor spaces, and support building permit applications. We review the site and its intended use with you, then develop the layout, plans, materials, and drawings.",
   offeringsLabel: "Work",
   offeringsTitle: "Design services",
-  offeringsLead: "We define the scope with you based on the project’s purpose and site conditions.",
+  offeringsLead: "We define the scope of design and permitting for new buildings, extensions, and alterations based on the intended use, site conditions, and project schedule.",
   equipmentLabel: "Studies",
   equipmentTitle: "Products and technical documents",
   equipmentLead: "Browse product specifications and installation and maintenance documents.",
@@ -108,19 +118,29 @@ const en: ServicesCopy = {
   ctaButton: "Project inquiry",
   offerings: [
     {
-      "id": "architecture",
-      "title": "Architectural design",
-      "description": "We develop site layouts, floor plans, elevations, and structural concepts for new buildings, extensions, and alterations. Our work covers homes, workplaces, retail, and cultural buildings."
+      id: "architecture",
+      title: "Architectural design",
+      description: "We design new buildings, extensions, and alterations for homes, workplaces, commercial spaces, and cultural facilities. Site access and daylight inform the building layout, arrangement of each floor, elevations, and structural concept."
     },
     {
-      "id": "interior",
-      "title": "Interior design",
-      "description": "We plan layouts and circulation and propose materials, lighting, and furniture for offices, shops, and homes."
+      id: "interior",
+      title: "Interior design",
+      description: "We study how people move through and use offices, shops, and homes. The layout, materials, lighting, and furniture are developed around the needs of each space."
     },
     {
-      "id": "between",
-      "title": "Outdoor space design",
-      "description": "We design courtyards, entrances, and outdoor spaces that connect buildings to the street."
+      id: "between",
+      title: "Outdoor space design",
+      description: "We design courtyards, entrances, and pedestrian areas that connect buildings to their surroundings. We consider vehicle and pedestrian routes, surfaces, and places to gather or rest."
+    },
+    {
+      id: "factory-design",
+      title: "Factory design",
+      description: "We plan factory sites and layouts around production processes, equipment placement, and the movement of materials from intake to dispatch. We also consider routes for workers and vehicles, loading and storage areas, access for maintenance, and room for future expansion."
+    },
+    {
+      id: "permitting",
+      title: "Building permits",
+      description: "We review the approvals and documents required for the site and intended building use early in the project. Within the agreed scope, we prepare application drawings and documents and respond to agency comments and requests for revisions."
     }
   ],
   equipment: [

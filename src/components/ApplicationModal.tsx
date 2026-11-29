@@ -40,7 +40,7 @@ function extensionOf(name: string) {
 }
 
 const fieldClass =
-  "mt-1.5 w-full border border-[var(--line)] bg-white px-3 py-2.5 text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--navy)]";
+  "mt-1 w-full border border-[var(--line)] bg-white px-3 py-2 text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--navy)]";
 
 export function ApplicationModal({
   open,
@@ -163,17 +163,17 @@ export function ApplicationModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto overscroll-contain bg-black/50 p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       onClick={closeModal}
     >
       <div
-        className="max-h-[min(92vh,40rem)] w-full max-w-lg overflow-y-auto rounded-lg bg-white shadow-xl"
+        className="my-auto w-full max-w-xl rounded-lg bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 flex items-center justify-between border-b border-[var(--line)] bg-white px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3 sm:px-5">
           <h3 id={titleId} className="font-display text-lg font-semibold text-[var(--ink)]">
             {t.openApplyModalTitle}
           </h3>
@@ -188,7 +188,7 @@ export function ApplicationModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-4 px-5 py-5">
+        <form onSubmit={onSubmit} className="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] sm:px-5">
           <label className="block text-sm text-[var(--ink)]">
             {t.openApplyName} *
             <input
@@ -222,12 +222,12 @@ export function ApplicationModal({
               className={fieldClass}
             />
           </label>
-          <label className="block text-sm text-[var(--ink)]">
+          <label className="block text-sm text-[var(--ink)] sm:col-span-3">
             {t.openApplyMessage} *
             <textarea
               required
               name="message"
-              rows={4}
+              rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className={`${fieldClass} resize-y`}
@@ -235,7 +235,7 @@ export function ApplicationModal({
             />
           </label>
 
-          <div className="block text-sm text-[var(--ink)]">
+          <div className="min-w-0 text-sm text-[var(--ink)] sm:col-span-3">
             <span>{t.openApplyFile}</span>
             <p className="mt-1 text-xs text-[var(--muted)]">{t.openApplyFileHint}</p>
             <input
@@ -272,10 +272,10 @@ export function ApplicationModal({
             ) : null}
           </div>
 
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
-          {done ? <p className="text-sm text-emerald-700">{t.openApplySuccess}</p> : null}
+          {error ? <p className="text-sm text-red-600 sm:col-span-3">{error}</p> : null}
+          {done ? <p className="text-sm text-emerald-700 sm:col-span-3">{t.openApplySuccess}</p> : null}
 
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-2 pt-1 sm:col-span-3">
             <button
               type="submit"
               disabled={sending}

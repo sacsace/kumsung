@@ -1,14 +1,16 @@
 .shell {
-  --bg: #fbfcfe;
-  --surface: #fff;
-  --ink: #101d38;
-  --navy: #142951;
-  --navy-deep: #101d38;
-  --muted: #465773;
-  --steel: #465773;
-  --line: #d7e1f0;
-  --signal: #184fb6;
-  --accent: #184fb6;
+  --bg: #faf7f1;
+  --surface: #fffdfa;
+  --ink: #252d37;
+  --navy: #354454;
+  --navy-deep: #283745;
+  --muted: #565049;
+  --steel: #565049;
+  --line: #e2d8ca;
+  --signal: #405c77;
+  --signal-soft: #e8ebee;
+  --accent: var(--signal);
+  --chrome-bg: rgb(224 224 224 / 45%);
   --page-x: clamp(1rem, 4.25vw, 4.5rem);
   color: var(--ink);
   background: var(--bg);
@@ -21,13 +23,13 @@
 }
 
 .shell :global(.btn-primary) { color: white; }
-.shell :global(.btn-primary):hover { background: #113a85; }
+.shell :global(.btn-primary):hover { background: #354d63; }
 .shell :global(.container) { width: min(100%, 88rem); margin-inline: auto; }
 .shell :global(.section) { border-bottom: 1px solid var(--line); }
 .shell :global(.section-title) { font-weight: 650; letter-spacing: -0.04em; }
 .shell :global(.section-label) { color: var(--signal); }
 .shell :global(.sheet-grid) {
-  background-image: linear-gradient(#174a9d12 1px, transparent 1px), linear-gradient(90deg, #174a9d12 1px, transparent 1px);
+  background-image: linear-gradient(#405c7712 1px, transparent 1px), linear-gradient(90deg, #405c7712 1px, transparent 1px);
 }
 
 .header {
@@ -35,7 +37,8 @@
   position: sticky;
   z-index: 40;
   top: 0;
-  background: #eef4fc;
+  background: var(--chrome-bg);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -52,13 +55,16 @@
 }
 
 .wordmark {
+  display: block;
   flex: 0 0 auto;
+  min-width: 0;
   margin-inline-end: auto;
-  font-family: var(--font-display);
-  font-size: clamp(0.875rem, 2vw, 1rem);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+}
+.wordmark img {
+  display: block;
+  width: clamp(7.25rem, 15vw, 11.25rem);
+  max-width: 100%;
+  height: auto;
 }
 
 .navigation {
@@ -82,28 +88,39 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.16rem;
-  padding: 0.2rem;
+  gap: 0.125rem;
+  padding: 0.125rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: white;
+  background: var(--surface);
   color: var(--navy-deep);
-  font-size: 0.85rem;
+  font-size: calc(0.73rem - 1px);
   font-weight: 600;
 }
 .languages button {
-  min-height: 2.2rem;
-  padding-inline: clamp(0.55rem, 1.15vw, 0.9rem);
+  min-height: 1.65rem;
+  padding-inline: clamp(0.4rem, 0.85vw, 0.62rem);
   border-radius: 999px;
   white-space: nowrap;
 }
-.languages button:hover { background: #eef4fc; }
+.languages button:hover { background: #f3eadc; }
 .languages button[aria-pressed="true"] {
   background: var(--navy-deep);
   color: white;
 }
 
 .main { min-width: 0; flex: 1; }
+.main :is(h1, h2, h3) {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.main :is(p, li, summary) {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.main:lang(ko) :is(h1, h2, h3, p, li, summary) {
+  word-break: keep-all;
+}
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -134,10 +151,10 @@
   overflow: hidden;
   min-width: 0;
   border-inline-start: 1px solid var(--line);
-  background-image: linear-gradient(#174a9d13 1px, transparent 1px), linear-gradient(90deg, #174a9d13 1px, transparent 1px);
+  background-image: linear-gradient(#405c7713 1px, transparent 1px), linear-gradient(90deg, #405c7713 1px, transparent 1px);
   background-size: 24px 24px;
 }
-.introArt img { object-fit: cover; object-position: 75% 63%; mix-blend-mode: multiply; }
+.introArt img { filter: saturate(0.7); object-fit: cover; object-position: 75% 63%; mix-blend-mode: multiply; }
 .diagram {
   display: block;
   width: 100%;
@@ -145,15 +162,15 @@
   min-height: 0;
   padding: clamp(0.5rem, 2vw, 1.5rem);
   fill: none;
-  stroke: #335995;
+  stroke: #547087;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.diagramFill { fill: #eaf2ff; }
-.diagramGuide { stroke: #7998c3; stroke-width: 1; stroke-dasharray: 5 6; }
-.diagramAccent { stroke: #184fb6; stroke-width: 3; stroke-dasharray: 7 4; }
-.diagramPin { fill: #184fb6; stroke: #184fb6; }
+.diagramFill { fill: #eceeef; }
+.diagramGuide { stroke: #8598a7; stroke-width: 1; stroke-dasharray: 5 6; }
+.diagramAccent { stroke: var(--signal); stroke-width: 3; stroke-dasharray: 7 4; }
+.diagramPin { fill: var(--signal); stroke: var(--signal); }
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -161,6 +178,7 @@
   gap: 0.55rem 2rem;
   padding: 0.97rem var(--page-x);
   border-top: 1px solid var(--line);
+  background: var(--chrome-bg);
   color: var(--muted);
   font-size: 0.8rem;
 }

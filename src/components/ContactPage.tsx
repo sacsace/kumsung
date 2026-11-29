@@ -53,6 +53,14 @@ function ContactSections() {
                   {company.pan?.trim() ? `${company.cin?.trim() ? " · " : ""}PAN: ${company.pan}` : ""}
                 </p>
               ) : null}
+              <div className="border-t border-[var(--line)] pt-4">
+                <h2 className="font-display text-base font-semibold text-[var(--ink)]">
+                  {t.contactForm.preparationTitle}
+                </h2>
+                <ul className="mt-3 list-disc space-y-2 ps-4 leading-relaxed">
+                  {t.contactForm.preparation.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
             </div>
 
             <ContactForm />

@@ -12,7 +12,7 @@ const ctaBtnClass =
   "inline-flex items-center justify-center border border-[var(--ink)] px-4 py-2 text-sm text-[var(--ink)] hover:bg-[var(--ink)] hover:!text-[var(--bg)]";
 
 function ServicesSections() {
-  const { locale, content } = useLanguage();
+  const { locale, content, t } = useLanguage();
   const copy = content.services || defaultServicesContent(locale);
   const extra = servicesPageExtraUi[locale];
   const categories = (copy.categories || []).filter(
@@ -145,7 +145,21 @@ function ServicesSections() {
         </section>
         ) : null}
 
-        <section className="border-t border-[var(--line)] py-12">
+        <section className="section bg-white" aria-labelledby="services-faq">
+          <div className="container">
+            <h2 id="services-faq" className="section-title">{t.servicesFaqTitle}</h2>
+            <div className="mt-5 max-w-3xl divide-y divide-[var(--line)] border-y border-[var(--line)]">
+              {t.servicesFaq.map(([question, answer]) => (
+                <details key={question} className="py-3">
+                  <summary className="cursor-pointer font-semibold text-[var(--ink)]">{question}</summary>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-12">
           <div className="container flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <h2 className="font-display text-xl font-medium tracking-tight md:text-2xl">{copy.ctaTitle}</h2>

@@ -139,7 +139,7 @@ export function adminUi(locale: Locale) {
     save: en ? "Save" : "저장",
     saving: en ? "Saving…" : "저장 중…",
     saved: en ? "Saved · applied to the site" : "저장됨 · 사이트에 반영됨",
-    saveFailed: en ? "Save failed. Please log in again." : "저장 실패. 다시 로그인해 주세요.",
+    saveFailed: en ? "Automatic save failed." : "자동 저장에 실패했습니다.",
     storageOk: en ? "File storage: ready" : "파일 저장소 정상",
     storageSetup: en ? "File storage: setup needed" : "파일 저장소 설정 필요",
     storageOpen: en ? "System settings" : "시스템 설정",
@@ -171,17 +171,13 @@ export function adminUi(locale: Locale) {
     confirmCancel: en ? "Cancel" : "취소",
     applyAdd: en ? "Add to list" : "목록에 추가",
     applyEdit: en ? "Apply to list" : "목록에 반영",
-    applyItemBeforePublish: en
-      ? "Apply the open item to the list or close its form before publishing."
-      : "열려 있는 항목을 목록에 반영하거나 입력 화면을 닫은 뒤 게시하세요.",
     leaveItemDraft: en
       ? "The open item form will close and its inputs will be discarded. Continue?"
       : "열려 있는 항목의 입력 내용이 취소됩니다. 이동할까요?",
     noChanges: en ? "No unsaved changes" : "변경사항 없음",
-    unsaved: en ? "Unsaved changes" : "저장하지 않은 변경사항 있음",
+    unsaved: en ? "Waiting to save automatically" : "자동 저장 대기 중",
     savedAt: (time: string) => (en ? `Saved ${time}` : `${time} 저장됨`),
     preview: en ? "Preview" : "미리보기",
-    discard: en ? "Discard changes" : "변경 취소",
     unsavedLeave: en
       ? "There are unsaved changes. Leave without saving?"
       : "저장하지 않은 변경사항이 있습니다. 저장하지 않고 이동할까요?",
@@ -334,12 +330,9 @@ export function adminUi(locale: Locale) {
     servicesEmptyOfferings: en ? "No offerings yet." : "등록된 제공 서비스가 없습니다.",
     servicesEmptyBrands: en ? "No brands yet." : "등록된 브랜드가 없습니다.",
     clients: en ? "Clients" : "고객사",
-    clientsUnpublished: en
-      ? "Client records are stored in the admin. The current public site has no client listing."
-      : "고객사 정보는 관리자에서 보관합니다. 현재 공개 사이트에 고객사 목록이 없습니다.",
     clientsHint: en
-      ? "Save after add/edit — applied to the site. If no logo, the name is shown."
-      : "등록·수정 후 저장하면 사이트에 바로 반영됩니다. 로고가 없으면 이름으로 표시됩니다.",
+      ? "The home page shows the first five clients. The About page shows all clients. Clients without a logo appear by name."
+      : "메인 페이지에는 목록의 상위 5곳이, 회사 소개에는 전체 고객사가 표시됩니다. 로고가 없으면 고객사명만 표시됩니다.",
     clientsEmpty: en ? "No clients yet. Use Add to create one." : "등록된 고객사가 없습니다. 등록 버튼으로 추가하세요.",
     clientName: en ? "Client name" : "고객사명",
     clientCreate: en ? "Add client" : "고객사 등록",

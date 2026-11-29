@@ -59,6 +59,7 @@ function TeamSections() {
 
         <section className="section bg-white text-[var(--ink)]">
           <div className="container space-y-14">
+            <p className="max-w-2xl leading-relaxed text-[var(--muted)]">{t.teamCollaboration}</p>
             {!hasAnyone ? (
               <p className="text-[var(--muted)]">{t.teamEmpty}</p>
             ) : null}

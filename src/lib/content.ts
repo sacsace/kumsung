@@ -1,4 +1,5 @@
 import { promises as fs } from "fs";
+import { randomUUID } from "node:crypto";
 import { ensureServicesContent } from "@/lib/services-default";
 import { migratePublicPlaceholders } from "@/lib/public-content";
 import { sortPerformances, type SiteContent } from "@/lib/types";
@@ -366,5 +367,11 @@ export async function saveContent(content: SiteContent): Promise<void> {
   }
   const contentPath = contentFilePath();
   await ensureRuntimeContentFile();
-  await fs.writeFile(contentPath, JSON.stringify(content, null, 2), "utf-8");
+  const temporaryPath = `${contentPath}.${randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(temporaryPath, JSON.stringify(content, null, 2), "utf-8");
+    await fs.rename(temporaryPath, contentPath);
+  } finally {
+    await fs.rm(temporaryPath, { force: true });
+  }
 }

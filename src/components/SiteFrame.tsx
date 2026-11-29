@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -29,7 +30,13 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       <header className={styles.header}>
         <div className={styles.headerBar}>
           <Link href="/" className={styles.wordmark}>
-            Kumsung Engineering
+            <Image
+              src="/images/kumsung-wordmark.webp"
+              alt="Kumsung Engineering"
+              width={720}
+              height={148}
+              sizes="(min-width: 1200px) 180px, (min-width: 768px) 15vw, 116px"
+            />
           </Link>
           <nav className={styles.navigation} aria-label={t.menu}>
             {links.map((link) => (

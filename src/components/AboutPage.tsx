@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
 import { SiteFrame } from "@/components/SiteFrame";
+import { ClientList } from "@/components/ClientList";
 import { SafeSearchInput } from "@/components/SafeSearchInput";
 import { ViewModeToggle } from "@/components/ViewModeToggle";
 import { visibleCompanyValue } from "@/lib/public-content";
@@ -31,7 +32,7 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
 }
 
 function AboutSections() {
-  const { content, t } = useLanguage();
+  const { content, locale, t } = useLanguage();
   const { greeting, company, history, certificates } = content;
   const paragraphs = splitParagraphs(greeting.body);
   const lead = paragraphs[0] || "";
@@ -40,11 +41,10 @@ function AboutSections() {
   const [certView, setCertView] = useState<CertViewMode>("card");
   const allCerts = certificates || [];
 
-  const filteredCerts = useMemo(() => {
-    const q = certQuery.trim().toLowerCase();
-    if (!q) return allCerts;
-    return allCerts.filter((cert) => (cert.title || "").toLowerCase().includes(q));
-  }, [allCerts, certQuery]);
+  const certSearch = certQuery.trim().toLowerCase();
+  const filteredCerts = certSearch
+    ? allCerts.filter((cert) => (cert.title || "").toLowerCase().includes(certSearch))
+    : allCerts;
 
   return (
     <SiteFrame>
@@ -56,22 +56,27 @@ function AboutSections() {
               <p className="section-label">{t.aboutLabel}</p>
               <h2 className="section-title">{greeting.title}</h2>
               {lead ? (
-                <p className="mt-4 max-w-xl text-justify text-[0.98rem] font-normal leading-relaxed text-[var(--ink)] md:text-[1.02rem]">
+                <p className="mt-4 max-w-xl text-[0.98rem] font-normal leading-relaxed text-[var(--ink)] md:text-[1.02rem]">
                   {lead}
                 </p>
               ) : null}
-              <div className="mt-5 max-w-xl space-y-3.5 text-justify text-[0.95rem] font-normal leading-relaxed text-[var(--muted)] md:text-[0.98rem]">
+              <div className="mt-5 max-w-xl space-y-3.5 text-[0.95rem] font-normal leading-relaxed text-[var(--muted)] md:text-[0.98rem]">
                 {body.map((paragraph) => (
-                  <p key={paragraph.slice(0, 24)} className="whitespace-pre-line text-justify">
+                  <p key={paragraph}>
                     {paragraph}
                   </p>
                 ))}
               </div>
             </div>
-            <div className="sheet-grid relative aspect-[4/3] overflow-hidden border border-[var(--line)]" aria-hidden>
-              <span className="absolute -right-[0.2em] -bottom-[0.28em] font-display text-[clamp(10rem,18vw,16rem)] leading-none font-medium tracking-[-0.08em] text-[var(--signal)]">
-                K
-              </span>
+            <div className="grid min-h-36 place-items-center border border-[var(--line)] bg-[var(--surface)] px-7 py-10 sm:min-h-52 lg:self-center">
+              <Image
+                src="/images/kumsung-wordmark.webp"
+                alt="Kumsung Architecture & Design"
+                width={720}
+                height={148}
+                sizes="(min-width: 1024px) 384px, 75vw"
+                className="h-auto w-full max-w-sm"
+              />
             </div>
           </div>
         </section>
@@ -227,6 +232,12 @@ function AboutSections() {
             </div>
           </section>
         ) : null}
+        <section id="clients" aria-labelledby="about-clients-title" className="section scroll-mt-24 bg-white">
+          <div className="container">
+            <h2 id="about-clients-title" className="section-title">{locale === "ko" ? "전체 고객사" : "All clients"}</h2>
+            <ClientList showEmpty />
+          </div>
+        </section>
     </SiteFrame>
   );
 }

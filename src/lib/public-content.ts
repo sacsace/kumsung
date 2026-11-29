@@ -1,4 +1,5 @@
 import type { GalleryItem, PerformanceItem, SiteContent } from "@/lib/types";
+import { servicesCopy } from "@/lib/services";
 
 const BLANK_COMPANY = new Set(["", "—", "-", "–", "스튜디오", "studio"]);
 
@@ -41,6 +42,15 @@ const copyRevisions = {
     ["services.offerings.1.description","실의 구성, 동선, 재료, 조명, 가구 배치를 제안합니다. 사무실, 상점, 주거 실내가 대상입니다.","사무실, 상점, 주거 공간의 배치와 동선을 계획하고 재료, 조명, 가구를 제안합니다."],
     ["services.offerings.2.title","외부 공간","외부 공간 설계"],
     ["services.offerings.2.description","마당, 진입, 건물과 길이 만나는 공간을 설계합니다. 대지 안의 외부와 사이 공간이 대상입니다.","마당, 진입로, 건물과 거리가 만나는 외부 공간을 설계합니다."],
+    ["greeting.title","공간의 목적을 이해하는 것부터 시작합니다","공간의 쓰임을 이해하는 설계"],
+    ["greeting.body","금성엔지니어링을 찾아주셔서 감사합니다.\n고객의 구상과 공간의 용도를 먼저 살핍니다. 사용자의 동선과 편의, 공간의 기능과 인상을 함께 고려해 설계 방향을 제안합니다.\n프로젝트가 진행되는 동안 주요 결정과 일정을 공유하고, 현장 여건에 맞춰 계획을 구체화합니다.\n함께 논의하고 싶은 프로젝트가 있다면 문의해 주세요.","금성엔지니어링은 첸나이에서 건축물과 실내외 공간을 설계합니다.\n주택과 업무 공간, 상업시설, 문화시설의 용도와 현장 조건을 살피고 고객과 설계 범위를 정합니다.\n건축 설계에서는 건물의 위치와 진입 방향, 층별 공간을 계획합니다. 실내 설계에서는 사람의 동선과 머무는 자리를 기준으로 조명, 가구, 재료를 정합니다.\n마당과 진입로는 실내와 자연스럽게 이어지도록 계획합니다. 설계가 진행되는 동안 배치와 도면을 함께 보며 주요 결정과 일정을 공유합니다.\n새 공간을 구상 중이라면 프로젝트 위치, 용도, 희망 일정을 알려 주세요. 상담에서 필요한 설계 업무와 다음 단계를 함께 정하겠습니다."],
+    ["company.branchIndia","방문은 약속 후","방문 전 미리 일정을 잡아 주세요."],
+    ["gallery.lead","설계 도면, 현장 사진, 완성된 공간을 모았습니다.","설계 도면과 현장 사진을 통해 공간이 만들어지는 과정을 기록합니다."],
+    ["services.lead","건축, 실내, 외부 공간을 설계합니다. 상담에서 프로젝트 범위를 정하고 배치, 평면, 재료와 도면을 구체화합니다.","건축·공장·실내·외부 공간을 설계하고 건축 인허가 업무를 지원합니다. 대지와 사용 목적을 검토해 설계 범위를 정하고, 배치와 평면부터 재료와 도면까지 구체화합니다."],
+    ["services.offeringsLead","프로젝트의 용도와 대지 조건에 맞춰 필요한 설계 범위를 함께 정합니다.","신축·증축·개축에 필요한 설계와 인허가 업무를 프로젝트의 용도, 현장 조건, 일정에 맞춰 협의합니다."],
+    ["services.offerings.0.description","신축·증축·개축에 필요한 배치, 평면, 입면과 구조 계획을 제안합니다. 주택, 업무 공간, 상업시설과 문화시설을 다룹니다.","주택, 업무 공간, 상업시설, 문화시설의 신축·증축·개축을 계획합니다. 대지의 진입 조건과 채광을 살펴 건물의 배치, 층별 공간 구성, 입면과 구조 계획을 제안합니다."],
+    ["services.offerings.1.description","사무실, 상점, 주거 공간의 배치와 동선을 계획하고 재료, 조명, 가구를 제안합니다.","사무실, 상점, 주거 공간에서 사람이 이동하고 머무는 방식을 살핍니다. 필요한 기능에 맞춰 공간을 배치하고 재료, 조명, 가구 계획을 구체화합니다."],
+    ["services.offerings.2.description","마당, 진입로, 건물과 거리가 만나는 외부 공간을 설계합니다.","마당, 진입로, 보행 공간이 건물과 자연스럽게 이어지도록 계획합니다. 차량과 보행자의 동선을 검토하고, 외부 공간의 쓰임에 맞춰 포장과 휴게 공간의 배치를 제안합니다."],
   ],
   en: [
     ["hero.headline","Points & lines","Design shaped by how people use space"],
@@ -63,6 +73,15 @@ const copyRevisions = {
     ["services.offerings.1.description","Room layout, circulation, materials, lighting, and furniture. For offices, shops, and homes.","We plan layouts and circulation and propose materials, lighting, and furniture for offices, shops, and homes."],
     ["services.offerings.2.title","Outdoor space","Outdoor space design"],
     ["services.offerings.2.description","Courts, entries, and the ground where a building meets the street. For outdoor and in-between space on a site.","We design courtyards, entrances, and outdoor spaces that connect buildings to the street."],
+    ["greeting.title","We start with what the space is for","Design begins with how a space will be used"],
+    ["greeting.body","Thank you for visiting Kumsung Engineering.\nWe begin by listening to your ideas and understanding how the space will be used. Circulation, comfort, function, and appearance guide our design proposals.\nThroughout the project, we share key decisions and schedules and develop the design to suit the site.\nIf you have a project in mind, we would be glad to discuss it with you.","Based in Chennai, Kumsung Engineering designs buildings, interiors, and outdoor spaces.\nWe work on homes, workplaces, shops, and cultural facilities. We review the site and agree on the design scope with each client.\nFor buildings, we plan where they sit, how people enter, and what goes on each floor. For interiors, we plan lighting, furniture, and materials around how people use the space.\nWe connect courtyards and entrances to the spaces inside. As the design develops, we review layouts and drawings together and share key decisions and milestones.\nPlanning a new space? Tell us where it is, what it’s for, and when you hope to start. We’ll discuss the design work and next steps in your consultation."],
+    ["company.branchIndia","Visits by appointment","Please arrange your visit in advance."],
+    ["gallery.lead","Browse design drawings, site photos, and images of completed spaces.","Design drawings and site photographs document how spaces take shape."],
+    ["services.lead","We design buildings, interiors, and outdoor spaces. We agree on the scope with you, then develop the site layout, floor plans, materials, and drawings.","We design buildings, factories, interiors, and outdoor spaces, and support building permit applications. We review the site and its intended use with you, then develop the layout, plans, materials, and drawings."],
+    ["services.offeringsLead","We define the scope with you based on the project’s purpose and site conditions.","We define the scope of design and permitting for new buildings, extensions, and alterations based on the intended use, site conditions, and project schedule."],
+    ["services.offerings.0.description","We develop site layouts, floor plans, elevations, and structural concepts for new buildings, extensions, and alterations. Our work covers homes, workplaces, retail, and cultural buildings.","We design new buildings, extensions, and alterations for homes, workplaces, commercial spaces, and cultural facilities. Site access and daylight inform the building layout, arrangement of each floor, elevations, and structural concept."],
+    ["services.offerings.1.description","We plan layouts and circulation and propose materials, lighting, and furniture for offices, shops, and homes.","We study how people move through and use offices, shops, and homes. The layout, materials, lighting, and furniture are developed around the needs of each space."],
+    ["services.offerings.2.description","We design courtyards, entrances, and outdoor spaces that connect buildings to the street.","We design courtyards, entrances, and pedestrian areas that connect buildings to their surroundings. We consider vehicle and pedestrian routes, surfaces, and places to gather or rest."],
   ],
 } as const;
 
@@ -78,6 +97,14 @@ function applyCopyRevisions(block: SiteContent["ko"], locale: keyof SiteContent)
     const value = record[field];
     if (typeof value === "string" && value.trim() === previous) {
       record[field] = revised;
+      // Add the new offerings when updating the legacy service introduction.
+      if (path === "services.lead" && revised === servicesCopy[locale].lead && Array.isArray(block.services?.offerings)) {
+        const existing = new Set(block.services.offerings.map((item) => item.id));
+        const additions = servicesCopy[locale].offerings.filter(
+          (item) => (item.id === "factory-design" || item.id === "permitting") && !existing.has(item.id),
+        );
+        block.services.offerings.push(...additions);
+      }
       changed = true;
     }
   }
