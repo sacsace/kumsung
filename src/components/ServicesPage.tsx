@@ -22,7 +22,7 @@ function ServicesSections() {
 
   return (
     <SiteFrame>
-        <PageIntro eyebrow={copy.label} title={copy.title} lead={copy.lead} />
+        <PageIntro diagram="plan" eyebrow={copy.label} title={copy.title} lead={copy.lead} />
 
         <section className="section bg-white">
           <div className="container">

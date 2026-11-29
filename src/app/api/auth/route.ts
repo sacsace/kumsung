@@ -12,15 +12,19 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const token = createSessionToken();
+  if (!token) {
+    return NextResponse.json({ error: "Admin session is not configured" }, { status: 503 });
+  }
   const body = await request.json().catch(() => ({}));
-  const password = typeof body.password === "string" ? body.password : "";
+  const password = typeof body?.password === "string" ? body.password : "";
 
   if (!(await checkAdminPassword(password))) {
     return NextResponse.json({ error: "Invalid password" }, { status: 401 });
   }
 
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(sessionCookieOptions(createSessionToken()));
+  response.cookies.set(sessionCookieOptions(token));
   return response;
 }
 

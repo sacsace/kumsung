@@ -32,7 +32,7 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
     home: {
       title: `${SITE_NAME} | Architecture`,
       description:
-        "Kumsung Engineering은 점과 선으로 공간을 편집하는 감각적인 건축 설계 스튜디오입니다.",
+        "금성엔지니어링은 건축, 실내, 외부 공간을 설계합니다.",
       keywords: [
         "Kumsung Engineering",
         "건축 설계",
@@ -41,7 +41,7 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
         "스튜디오",
       ],
       ogTitle: `${SITE_NAME} | Architecture`,
-      ogDescription: "점과 선이 만나는 건축 설계.",
+      ogDescription: "금성엔지니어링의 설계 서비스와 프로젝트를 확인하세요.",
     },
     about: {
       title: `회사 소개 | ${SITE_NAME}`,
@@ -62,21 +62,21 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
       description: "Kumsung Engineering Private Limited 대표 및 팀원 소개.",
       keywords: ["팀원", "대표", "Kumsung Engineering Private Limited"],
       ogTitle: `구성원 | ${SITE_NAME}`,
-      ogDescription: "공간을 함께 편집하는 사람들입니다.",
+      ogDescription: "금성엔지니어링의 대표와 설계팀을 소개합니다.",
     },
     gallery: {
       title: `자료실 | ${SITE_NAME}`,
       description: "도면, 현장 사진, 작업 기록을 모읍니다.",
       keywords: ["자료실", "도면", "Kumsung Engineering Private Limited"],
       ogTitle: `자료실 | ${SITE_NAME}`,
-      ogDescription: "도면과 작업 기록이 모이는 자리입니다.",
+      ogDescription: "설계 도면과 현장 사진을 확인하세요.",
     },
     contact: {
       title: `프로젝트 문의 | ${SITE_NAME}`,
       description: "Kumsung Engineering Private Limited 설계 의뢰와 방문 안내.",
       keywords: ["문의", "연락처", "건축 설계", "Kumsung Engineering Private Limited"],
       ogTitle: `프로젝트 문의 | ${SITE_NAME}`,
-      ogDescription: "문의 양식을 통해 빠르게 상담받으세요.",
+      ogDescription: "프로젝트에 필요한 업무와 희망 일정을 알려 주세요.",
     },
     clients: {
       title: `고객사 | ${SITE_NAME}`,
@@ -87,7 +87,7 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
     },
     performance: {
       title: `프로젝트 | ${SITE_NAME}`,
-      description: "Kumsung Engineering이 편집한 주택, 문화, 업무 공간.",
+      description: "금성엔지니어링의 프로젝트와 수행 범위를 확인하세요.",
       keywords: ["작업", "건축", "주택", "Kumsung Engineering Private Limited"],
       ogTitle: `프로젝트 | ${SITE_NAME}`,
       ogDescription: "주요 수행 실적을 확인하세요.",
@@ -97,7 +97,7 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
     home: {
       title: `${SITE_NAME} | Architecture`,
       description:
-        "Kumsung Engineering is an architecture studio editing space through points and lines.",
+        "Kumsung Engineering designs buildings, interiors, and outdoor spaces.",
       keywords: [
         "Kumsung Engineering",
         "architecture",
@@ -106,7 +106,7 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
         "spatial design",
       ],
       ogTitle: `${SITE_NAME} | Architecture`,
-      ogDescription: "Architecture drawn where points meet lines.",
+      ogDescription: "Explore Kumsung Engineering’s design services and projects.",
     },
     about: {
       title: `About Us | ${SITE_NAME}`,
@@ -127,21 +127,21 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
       description: "Meet the director and team behind Kumsung Engineering Private Limited.",
       keywords: ["team", "director", "Kumsung Engineering Private Limited"],
       ogTitle: `Team | ${SITE_NAME}`,
-      ogDescription: "The people who edit space with us.",
+      ogDescription: "Meet the director and design team.",
     },
     gallery: {
       title: `Library | ${SITE_NAME}`,
-      description: "Drawings and scenes from Kumsung Engineering.",
+      description: "Design drawings and site photos from Kumsung Engineering.",
       keywords: ["archive", "drawings", "Kumsung Engineering Private Limited"],
       ogTitle: `Library | ${SITE_NAME}`,
-      ogDescription: "A place for drawings and scenes.",
+      ogDescription: "Browse design drawings and site photos.",
     },
     contact: {
       title: `Project inquiry | ${SITE_NAME}`,
       description: "Commission a project or arrange a visit with Kumsung Engineering Private Limited.",
       keywords: ["contact", "inquiry", "architecture", "Kumsung Engineering Private Limited"],
       ogTitle: `Project inquiry | ${SITE_NAME}`,
-      ogDescription: "Contact us to discuss your requirements. We’ll get back to you shortly.",
+      ogDescription: "Tell us about your project and the work you need.",
     },
     clients: {
       title: `Clients | ${SITE_NAME}`,
@@ -152,7 +152,7 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
     },
     performance: {
       title: `Projects | ${SITE_NAME}`,
-      description: "Houses, cultural rooms, and workplaces edited by Kumsung Engineering.",
+      description: "Explore Kumsung Engineering’s projects and scope of work.",
       keywords: ["projects", "architecture", "houses", "Kumsung Engineering Private Limited"],
       ogTitle: `Projects | ${SITE_NAME}`,
       ogDescription: "Browse our featured project and service records.",

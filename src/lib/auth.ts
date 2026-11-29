@@ -6,28 +6,33 @@ const COOKIE_NAME = "kumsung_admin_session";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function getSecret() {
-  return process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "kumsung-admin-change-me";
+  return process.env.ADMIN_SECRET?.trim();
 }
 
-function sign(value: string) {
-  return createHmac("sha256", getSecret()).update(value).digest("hex");
+function sign(value: string, secret: string) {
+  return createHmac("sha256", secret).update(value).digest("hex");
 }
 
 export function createSessionToken() {
+  const secret = getSecret();
+  if (!secret) return null;
   const payload = `ok:${Date.now()}`;
-  return `${payload}.${sign(payload)}`;
+  return `${payload}.${sign(payload, secret)}`;
 }
 
 export function verifySessionToken(token: string | undefined): boolean {
-  if (!token) return false;
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature) return false;
-  const expected = sign(payload);
+  const secret = getSecret();
+  if (!token || !secret) return false;
+  const [payload, signature, extra] = token.split(".");
+  if (!payload || !signature || extra !== undefined || !/^ok:\d+$/.test(payload)) return false;
+  const age = Date.now() - Number(payload.slice(3));
+  if (age < 0 || age >= MAX_AGE * 1000) return false;
+  const expected = sign(payload, secret);
   try {
     const a = Buffer.from(signature);
     const b = Buffer.from(expected);
     if (a.length !== b.length) return false;
-    return timingSafeEqual(a, b) && payload.startsWith("ok:");
+    return timingSafeEqual(a, b);
   } catch {
     return false;
   }

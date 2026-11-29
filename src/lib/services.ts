@@ -39,35 +39,35 @@ export type ServicesCopy = {
 
 const ko: ServicesCopy = {
   label: "Practice",
-  title: "설계",
-  lead: "대지, 빛, 재료를 한 장면으로 편집합니다. 점은 머무르고, 선은 사람을 이끕니다.",
-  offeringsLabel: "Practice",
-  offeringsTitle: "우리가 그리는 것",
-  offeringsLead: "건축을 크게 세 가지 호흡으로 나눕니다.",
+  title: "서비스",
+  lead: "건축, 실내, 외부 공간을 설계합니다. 상담에서 프로젝트 범위를 정하고 배치, 평면, 재료와 도면을 구체화합니다.",
+  offeringsLabel: "업무",
+  offeringsTitle: "설계 분야",
+  offeringsLead: "프로젝트의 용도와 대지 조건에 맞춰 필요한 설계 범위를 함께 정합니다.",
   equipmentLabel: "Studies",
-  equipmentTitle: "작업의 결",
-  equipmentLead: "주택, 문화, 업무 공간을 같은 감수성으로 다룹니다.",
+  equipmentTitle: "제품 및 기술 자료",
+  equipmentLead: "제품별 사양과 설치·유지관리 자료를 확인할 수 있습니다.",
   brandsLabel: "",
-  viewDocs: "작업 보기",
-  ctaTitle: "다음 장면을 함께 편집할까요?",
-  ctaLead: "대지와 쓰고 싶은 시간을 들려 주시면, 점과 선부터 시작하겠습니다.",
-  ctaButton: "연락",
+  viewDocs: "관련 자료 보기",
+  ctaTitle: "프로젝트 상담",
+  ctaLead: "프로젝트 위치, 필요한 업무, 희망 일정을 알려 주세요. 내용을 검토한 뒤 상담 일정을 안내해 드리겠습니다.",
+  ctaButton: "프로젝트 문의",
   offerings: [
     {
-      id: "architecture",
-      title: "건축",
-      description: "신축과 증개축. 구조와 입면, 동선이 하나의 제스처가 되도록 계획합니다.",
+      "id": "architecture",
+      "title": "건축 설계",
+      "description": "신축·증축·개축에 필요한 배치, 평면, 입면과 구조 계획을 제안합니다. 주택, 업무 공간, 상업시설과 문화시설을 다룹니다."
     },
     {
-      id: "interior",
-      title: "실내",
-      description: "가구, 빛, 촉감. 머무는 자리가 먼저 보이고 벽은 그 뒤를 받칩니다.",
+      "id": "interior",
+      "title": "실내 설계",
+      "description": "사무실, 상점, 주거 공간의 배치와 동선을 계획하고 재료, 조명, 가구를 제안합니다."
     },
     {
-      id: "landscape",
-      title: "사이",
-      description: "마당, 골목, 처마. 건물과 바깥이 만나는 선을 설계의 중심으로 둡니다.",
-    },
+      "id": "between",
+      "title": "외부 공간 설계",
+      "description": "마당, 진입로, 건물과 거리가 만나는 외부 공간을 설계합니다."
+    }
   ],
   equipment: [
     {
@@ -93,35 +93,35 @@ const ko: ServicesCopy = {
 
 const en: ServicesCopy = {
   label: "Practice",
-  title: "Design",
-  lead: "We edit site, light, and material into one scene. A point holds. A line leads.",
-  offeringsLabel: "Practice",
-  offeringsTitle: "What we draw",
-  offeringsLead: "The work moves in three breaths.",
+  title: "Services",
+  lead: "We design buildings, interiors, and outdoor spaces. We agree on the scope with you, then develop the site layout, floor plans, materials, and drawings.",
+  offeringsLabel: "Work",
+  offeringsTitle: "Design services",
+  offeringsLead: "We define the scope with you based on the project’s purpose and site conditions.",
   equipmentLabel: "Studies",
-  equipmentTitle: "Kinds of work",
-  equipmentLead: "Houses, culture, and workplaces, held in the same sensibility.",
+  equipmentTitle: "Products and technical documents",
+  equipmentLead: "Browse product specifications and installation and maintenance documents.",
   brandsLabel: "",
-  viewDocs: "View work",
-  ctaTitle: "Shall we edit the next scene together?",
-  ctaLead: "Tell us the site and the time you want to spend there. We begin with points and lines.",
-  ctaButton: "Contact",
+  viewDocs: "View documents",
+  ctaTitle: "Project consultation",
+  ctaLead: "Tell us where the project is located, what work you need, and when you hope to start. We’ll review your inquiry and get in touch to discuss it.",
+  ctaButton: "Project inquiry",
   offerings: [
     {
-      id: "architecture",
-      title: "Architecture",
-      description: "New buildings and alterations, where structure, facade, and movement share one gesture.",
+      "id": "architecture",
+      "title": "Architectural design",
+      "description": "We develop site layouts, floor plans, elevations, and structural concepts for new buildings, extensions, and alterations. Our work covers homes, workplaces, retail, and cultural buildings."
     },
     {
-      id: "interior",
-      title: "Interior",
-      description: "Furniture, light, and touch. The place to stay appears first. Walls follow.",
+      "id": "interior",
+      "title": "Interior design",
+      "description": "We plan layouts and circulation and propose materials, lighting, and furniture for offices, shops, and homes."
     },
     {
-      id: "landscape",
-      title: "In between",
-      description: "Courts, alleys, and eaves. The line where the building meets the outside is the project.",
-    },
+      "id": "between",
+      "title": "Outdoor space design",
+      "description": "We design courtyards, entrances, and outdoor spaces that connect buildings to the street."
+    }
   ],
   equipment: [
     {

@@ -13,7 +13,7 @@ function ContactSections() {
 
   return (
     <SiteFrame>
-        <PageIntro eyebrow={t.contactLabel} title={t.contactTitle} lead={t.contactLead} />
+        <PageIntro diagram="location" eyebrow={t.contactLabel} title={t.contactTitle} lead={t.contactLead} />
 
         <section id="inquiry" className="scroll-mt-24 bg-white px-[var(--page-x)] py-12 text-[var(--ink)] md:py-16">
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-16">

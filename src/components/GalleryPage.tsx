@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { GallerySection, type GalleryViewMode } from "@/components/GallerySection";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
@@ -17,14 +17,10 @@ function GallerySections() {
   const [viewMode, setViewMode] = useState<GalleryViewMode>("card");
   const allItems = (gallery?.items || []).filter((item) => !isTestGalleryItem(item));
 
-  const items = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return allItems;
-    return allItems.filter((item) => {
-      const haystack = `${item.title} ${item.caption}`.toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [allItems, query]);
+  const q = query.trim().toLowerCase();
+  const items = q
+    ? allItems.filter((item) => `${item.title} ${item.caption}`.toLowerCase().includes(q))
+    : allItems;
 
   return (
     <SiteFrame>
@@ -69,7 +65,7 @@ function GallerySections() {
         {allItems.length === 0 ? (
           <section className="section bg-white">
             <div className="container">
-              <p className="text-[var(--muted)]">{t.galleryLead}</p>
+              <p className="text-[var(--muted)]">{t.galleryEmpty}</p>
             </div>
           </section>
         ) : items.length === 0 ? (

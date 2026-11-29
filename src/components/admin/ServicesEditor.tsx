@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/app/admin/admin.module.css";
+import { EditorColumns, EditorNavigation, EditorSection, Field, TextArea } from "./EditorLayout";
 import { useRef, useState } from "react";
 import type { AdminUi } from "@/lib/admin-ui";
 import type {
@@ -123,126 +125,85 @@ export function ServicesEditor({
 }) {
   const [tab, setTab] = useState<Tab>("page");
 
-  const tabs: { id: Tab; label: string }[] = [
+  const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "page", label: ui.servicesPage },
-    { id: "offerings", label: ui.servicesOfferings },
-    { id: "brands", label: ui.servicesBrands },
-    { id: "categories", label: ui.servicesCategories },
+    { id: "offerings", label: ui.servicesOfferings, count: services.offerings.length },
+    { id: "brands", label: ui.servicesBrands, count: services.brands.length },
+    { id: "categories", label: ui.servicesCategories, count: (services.categories ?? []).length },
   ];
 
   return (
-    <section className="w-full min-w-0 border border-[var(--line)] bg-white p-4 sm:p-5 md:p-6">
-      <div className="mb-5">
-        <h2 className="font-display text-base font-bold sm:text-lg">{ui.services}</h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">{ui.servicesHint}</p>
-      </div>
+    <div className={styles.editorStack}>
+      <EditorNavigation label={ui.servicesNavigation} items={tabs} selected={tab} onSelect={setTab} />
 
-      <div className="mb-5 flex flex-wrap gap-1 border-b border-[var(--line)] pb-3">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className={`px-3 py-1.5 text-sm font-medium transition-colors ${
-              tab === item.id
-                ? "bg-[var(--navy)] text-white"
-                : "border border-[var(--line)] bg-[#f8fafb] text-[var(--ink)] hover:bg-white"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {tab === "page" && (
+        <>
+          <EditorSection title={ui.pageIntroSection} description={ui.pageIntroDescription}>
+            <EditorColumns>
+              <Field label={ui.title} value={services.title} onChange={(value) => onChange({ ...services, title: value })} />
+              <Field label={ui.sectionLabel} value={services.label} onChange={(value) => onChange({ ...services, label: value })} />
+            </EditorColumns>
+            <TextArea label={ui.intro} value={services.lead} rows={3} onChange={(value) => onChange({ ...services, lead: value })} />
+          </EditorSection>
 
-      {tab === "page" ? (
-        <div className="grid gap-4">
-          <Field
-            label={ui.title}
-            value={services.title}
-            onChange={(v) => onChange({ ...services, title: v })}
-          />
-          <Field
-            label={ui.servicesFieldLabel}
-            value={services.label}
-            onChange={(v) => onChange({ ...services, label: v })}
-          />
-          <TextArea
-            label={ui.intro}
-            value={services.lead}
-            onChange={(v) => onChange({ ...services, lead: v })}
-            rows={3}
-          />
-          <Field
-            label={ui.servicesOfferingsTitle}
-            value={services.offeringsTitle}
-            onChange={(v) => onChange({ ...services, offeringsTitle: v })}
-          />
-          <TextArea
-            label={ui.servicesOfferingsLead}
-            value={services.offeringsLead}
-            onChange={(v) => onChange({ ...services, offeringsLead: v })}
-            rows={2}
-          />
-          <Field
-            label={ui.servicesCategoryTitle}
-            value={services.equipmentTitle}
-            onChange={(v) => onChange({ ...services, equipmentTitle: v })}
-          />
-          <TextArea
-            label={ui.servicesCategoryLead}
-            value={services.equipmentLead}
-            onChange={(v) => onChange({ ...services, equipmentLead: v })}
-            rows={2}
-          />
-          <Field
-            label={ui.servicesCtaTitle}
-            value={services.ctaTitle}
-            onChange={(v) => onChange({ ...services, ctaTitle: v })}
-          />
-          <TextArea
-            label={ui.servicesCtaLead}
-            value={services.ctaLead}
-            onChange={(v) => onChange({ ...services, ctaLead: v })}
-            rows={2}
-          />
-          <Field
-            label={ui.servicesCtaButton}
-            value={services.ctaButton}
-            onChange={(v) => onChange({ ...services, ctaButton: v })}
-          />
-          <Field
-            label={ui.servicesViewDocs}
-            value={services.viewDocs}
-            onChange={(v) => onChange({ ...services, viewDocs: v })}
-          />
-        </div>
-      ) : null}
+          <EditorSection title={ui.servicesOfferings} description={ui.servicesOfferingsPlacement}>
+            <EditorColumns>
+              <Field label={ui.sectionTitle} value={services.offeringsTitle} onChange={(value) => onChange({ ...services, offeringsTitle: value })} />
+              <Field label={ui.sectionLabel} value={services.offeringsLabel} onChange={(value) => onChange({ ...services, offeringsLabel: value })} />
+            </EditorColumns>
+            <TextArea label={ui.detail} value={services.offeringsLead} rows={2} onChange={(value) => onChange({ ...services, offeringsLead: value })} />
+          </EditorSection>
+
+          <EditorSection title={ui.servicesCatalogSection} description={ui.servicesCatalogPlacement}>
+            <EditorColumns>
+              <Field label={ui.sectionTitle} value={services.equipmentTitle} onChange={(value) => onChange({ ...services, equipmentTitle: value })} />
+              <Field label={ui.sectionLabel} value={services.equipmentLabel} onChange={(value) => onChange({ ...services, equipmentLabel: value })} />
+            </EditorColumns>
+            <TextArea label={ui.detail} value={services.equipmentLead} rows={2} onChange={(value) => onChange({ ...services, equipmentLead: value })} />
+            <Field label={ui.servicesViewDocs} value={services.viewDocs} onChange={(value) => onChange({ ...services, viewDocs: value })} />
+          </EditorSection>
+
+          <EditorSection title={ui.servicesInquirySection} description={ui.servicesInquiryPlacement}>
+            <EditorColumns>
+              <Field label={ui.sectionTitle} value={services.ctaTitle} onChange={(value) => onChange({ ...services, ctaTitle: value })} />
+              <Field label={ui.servicesCtaButton} value={services.ctaButton} onChange={(value) => onChange({ ...services, ctaButton: value })} />
+            </EditorColumns>
+            <TextArea label={ui.detail} value={services.ctaLead} rows={2} onChange={(value) => onChange({ ...services, ctaLead: value })} />
+          </EditorSection>
+        </>
+      )}
 
       {tab === "offerings" ? (
-        <OfferingsEditor
-          ui={ui}
-          items={services.offerings}
-          onChange={(offerings) => onChange({ ...services, offerings })}
-        />
+        <section className={styles.panel} aria-label={ui.servicesOfferings}>
+          <OfferingsEditor
+            ui={ui}
+            items={services.offerings}
+            onChange={(offerings) => onChange({ ...services, offerings })}
+          />
+        </section>
       ) : null}
 
       {tab === "brands" ? (
-        <BrandsEditor
-          ui={ui}
-          items={services.brands}
-          onChange={(brands) => onChange({ ...services, brands })}
-        />
+        <section className={styles.panel} aria-label={ui.servicesBrands}>
+          <BrandsEditor
+            ui={ui}
+            items={services.brands}
+            onChange={(brands) => onChange({ ...services, brands })}
+          />
+        </section>
       ) : null}
 
       {tab === "categories" ? (
-        <CategoriesEditor
-          ui={ui}
-          items={services.categories}
-          brands={services.brands}
-          onChange={(categories) => onChange({ ...services, categories })}
-        />
+        <section className={styles.panel} aria-label={ui.servicesCategories}>
+          <CategoriesEditor
+            ui={ui}
+            items={services.categories}
+            brands={services.brands}
+            onChange={(categories) => onChange({ ...services, categories })}
+          />
+        </section>
       ) : null}
-    </section>
+    </div>
   );
 }
 
@@ -940,50 +901,5 @@ function CategoriesEditor({
         );
       })}
     </div>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <label className="block min-w-0 text-sm font-medium text-[var(--ink)]">
-      {label}
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 w-full min-w-0 border border-[var(--line)] px-3 py-2 outline-none focus:border-[var(--navy)]"
-      />
-    </label>
-  );
-}
-
-function TextArea({
-  label,
-  value,
-  onChange,
-  rows = 4,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  rows?: number;
-}) {
-  return (
-    <label className="block min-w-0 text-sm font-medium text-[var(--ink)]">
-      {label}
-      <textarea
-        rows={rows}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 w-full min-w-0 resize-y border border-[var(--line)] px-3 py-2 outline-none focus:border-[var(--navy)]"
-      />
-    </label>
   );
 }

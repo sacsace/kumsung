@@ -1,10 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
 import { SiteFrame } from "@/components/SiteFrame";
 import { SafeSearchInput } from "@/components/SafeSearchInput";
+import { ViewModeToggle } from "@/components/ViewModeToggle";
 import { isSamplePerformance } from "@/lib/public-content";
 import {
   dateSortKey,
@@ -43,6 +46,7 @@ function SortMark({ active, dir }: { active: boolean; dir: SortDir }) {
 function PerformanceSections() {
   const { content, t } = useLanguage();
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<"card" | "list">("card");
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<SortDir>("desc"); // 최근일 위
 
@@ -50,7 +54,7 @@ function PerformanceSections() {
     () =>
       (content.performances || []).filter(
         (row) =>
-          (row.date?.trim() || row.detail?.trim() || row.client?.trim()) && !isSamplePerformance(row),
+          (row.date?.trim() || row.detail?.trim() || row.client?.trim() || row.scope?.trim() || row.image?.trim()) && !isSamplePerformance(row),
       ),
     [content.performances],
   );
@@ -60,7 +64,7 @@ function PerformanceSections() {
     const filtered = !q
       ? allRows
       : allRows.filter((row) => {
-          const haystack = `${row.date} ${row.detail} ${row.client}`.toLowerCase();
+          const haystack = `${row.date} ${row.detail} ${row.client} ${row.scope || ""}`.toLowerCase();
           return haystack.includes(q);
         });
     return sortRows(filtered, sortKey, sortDir);
@@ -85,6 +89,7 @@ function PerformanceSections() {
   return (
     <SiteFrame>
         <PageIntro
+          diagram="elevation"
           eyebrow={t.performanceLabel}
           title={t.performanceTitle}
           lead={t.performanceLead}
@@ -98,7 +103,8 @@ function PerformanceSections() {
                   ? t.performanceResultCount(rows.length, allRows.length)
                   : t.performanceTotalCount(allRows.length)}
               </p>
-              <label className="block w-full max-w-md text-sm sm:ml-auto">
+              <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+              <label className="block w-full max-w-md text-sm sm:w-auto">
                 <span className="sr-only">{t.performanceSearch}</span>
                 <SafeSearchInput
                   value={query}
@@ -108,10 +114,16 @@ function PerformanceSections() {
                   className="w-full border border-[var(--line)] bg-[#f8fafb] px-3 py-2.5 text-sm outline-none focus:border-[var(--navy)] focus:bg-white"
                 />
               </label>
+              {allRows.length > 0 && <ViewModeToggle value={view} onChange={setView} listLabel={t.galleryViewList} cardLabel={t.galleryViewCard} />}
+              </div>
             </div>
 
             {allRows.length === 0 ? (
-              <p className="text-[var(--muted)]">{t.performanceEmpty}</p>
+              <div className="border border-[var(--line)] bg-[var(--bg)] p-6 sm:p-9">
+                <p className="font-display text-xl font-semibold">{t.performanceEmpty}</p>
+                <p className="mt-2 max-w-xl text-[var(--muted)]">{t.performanceEmptyHelp}</p>
+                <Link href="/contact#inquiry" className="btn btn-primary mt-5">{t.nav.clients}</Link>
+              </div>
             ) : rows.length === 0 ? (
               <p className="text-[var(--muted)]">{t.performanceNoResults}</p>
             ) : (
@@ -129,25 +141,32 @@ function PerformanceSections() {
                   </button>
                 ))}
               </div>
-              <div className="border-t border-[var(--ink)]">
+              <div className={view === "card" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-3"}>
                 {rows.map((row, i) => (
                   <article
                     key={row.id || `${row.date}-${row.client}-${i}`}
-                    className="grid gap-4 border-b border-[var(--line)] py-6 sm:grid-cols-[4.5rem_8.5rem_1fr] sm:items-center"
+                    className={`min-w-0 overflow-hidden border border-[var(--line)] bg-white ${view === "list" && row.image ? "sm:grid sm:grid-cols-[12rem_minmax(0,1fr)]" : ""}`}
                   >
-                    <p className="font-display text-[clamp(2.2rem,4vw,3.2rem)] leading-none tracking-[-0.04em] text-[var(--signal)]">
-                      {String(i + 1).padStart(2, "0")}
-                    </p>
-                    <div className="sheet-grid relative aspect-[4/3] overflow-hidden border border-[var(--line)]" aria-hidden>
-                      <span className="absolute top-0 left-0 h-7 w-7 bg-[var(--signal)]" />
-                    </div>
-                    <div>
-                      <h2 className="box-decoration-clone inline bg-[var(--signal)] px-1.5 py-0.5 font-display text-[clamp(1.2rem,2vw,1.55rem)] leading-tight font-medium text-white">
-                        {row.detail || "—"}
+                    {row.image?.trim() && (
+                      <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--line)] bg-[var(--bg)]">
+                        <Image src={row.image} alt={row.detail || ""} fill unoptimized className="object-contain" />
+                      </div>
+                    )}
+                    <div className="p-4 sm:p-5">
+                      <h2 className="font-display text-[clamp(1.1rem,2vw,1.5rem)] leading-tight font-semibold break-words">
+                        {row.detail || row.client || t.performanceTitle}
                       </h2>
-                      <p className="mt-2 text-sm text-[var(--muted)]">
-                        {[row.client, row.date].filter(Boolean).join(" · ") || "—"}
-                      </p>
+                      {(row.date || (row.detail && row.client)) && (
+                        <p className="mt-2 text-sm text-[var(--muted)]">
+                          {[row.detail && row.client, row.date].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                      {row.scope?.trim() && (
+                        <dl className="mt-3 border-t border-[var(--line)] pt-3 text-sm">
+                          <dt className="font-semibold text-[var(--signal)]">{t.performanceScope}</dt>
+                          <dd className="mt-1 whitespace-pre-line break-words">{row.scope}</dd>
+                        </dl>
+                      )}
                     </div>
                   </article>
                 ))}

@@ -19,6 +19,17 @@ export type AdminSectionId =
 export type MenuItem = { id: AdminSectionId; label: string; desc: string };
 export type MenuGroup = { id: string; label: string; items: MenuItem[] };
 
+export const adminPreviewPaths: Partial<Record<AdminSectionId, string>> = {
+  hero: "/",
+  greeting: "/about",
+  company: "/about",
+  history: "/about",
+  team: "/team",
+  services: "/services",
+  performance: "/performance",
+  gallery: "/gallery",
+};
+
 const menuGroupsKo: MenuGroup[] = [
   {
     id: "overview",
@@ -158,8 +169,14 @@ export function adminUi(locale: Locale) {
     confirmTitle: en ? "Please confirm" : "확인",
     confirmOk: en ? "OK" : "확인",
     confirmCancel: en ? "Cancel" : "취소",
-    applyAdd: en ? "Register" : "등록",
-    applyEdit: en ? "Save changes" : "변경사항 저장",
+    applyAdd: en ? "Add to list" : "목록에 추가",
+    applyEdit: en ? "Apply to list" : "목록에 반영",
+    applyItemBeforePublish: en
+      ? "Apply the open item to the list or close its form before publishing."
+      : "열려 있는 항목을 목록에 반영하거나 입력 화면을 닫은 뒤 게시하세요.",
+    leaveItemDraft: en
+      ? "The open item form will close and its inputs will be discarded. Continue?"
+      : "열려 있는 항목의 입력 내용이 취소됩니다. 이동할까요?",
     noChanges: en ? "No unsaved changes" : "변경사항 없음",
     unsaved: en ? "Unsaved changes" : "저장하지 않은 변경사항 있음",
     savedAt: (time: string) => (en ? `Saved ${time}` : `${time} 저장됨`),
@@ -252,19 +269,30 @@ export function adminUi(locale: Locale) {
     performanceSave: en ? "Save" : "저장",
     performanceSaved: en ? "Saved" : "저장됨",
     performanceClient: en ? "Client" : "고객사",
+    performanceName: en ? "Project name" : "프로젝트명",
+    performanceScope: en ? "Scope of work" : "수행 범위",
+    performanceCover: en ? "Cover photo or drawing" : "대표 사진 또는 도면",
+    performanceCoverHint: en ? "JPG, PNG, WEBP or GIF, up to 8 MB" : "JPG, PNG, WEBP, GIF · 최대 8MB",
+    performanceApplyCover: en ? "Apply cover image" : "대표 이미지 적용",
+    languageFallbackHint: en
+      ? "If a field is blank, the public site shows the Korean value when available."
+      : "입력란을 비워 두면 공개 사이트에 기존 영어 값이 있을 경우 그 내용을 표시합니다.",
     performanceDeleteConfirm: en ? "Delete this performance record?" : "이 실적을 삭제할까요?",
     services: en ? "Services" : "서비스",
-    servicesHint: en
-      ? "Edit page copy, offerings, brands, and product documents shown on /services."
-      : "제공 서비스·브랜드·제품 자료를 관리합니다. 저장하면 /services에 바로 반영됩니다.",
     servicesPage: en ? "Page copy" : "페이지 문구",
-    servicesFieldLabel: en ? "English label above the title" : "상단 영문 표시",
-    servicesOfferingsTitle: en ? "Service area title" : "서비스 영역 제목",
-    servicesOfferingsLead: en ? "Service area description" : "서비스 영역 설명",
-    servicesCategoryTitle: en ? "Category title" : "분류 제목",
-    servicesCategoryLead: en ? "Category description" : "분류 설명",
-    servicesCtaTitle: en ? "Inquiry heading" : "문의 안내 제목",
-    servicesCtaLead: en ? "Inquiry description" : "문의 안내 설명",
+    servicesNavigation: en ? "Service editor sections" : "서비스 편집 메뉴",
+    pageIntroSection: en ? "Page introduction" : "페이지 소개",
+    pageIntroDescription: en ? "The title and introduction at the top of the public page." : "공개 페이지 상단의 제목과 소개입니다.",
+    sectionLabel: en ? "Label above the title" : "제목 위 짧은 문구",
+    servicesOfferingsPlacement: en ? "Heading and description above the service cards." : "제공 서비스 카드 위에 표시됩니다.",
+    servicesCatalogSection: en ? "Products and documents" : "제품 및 자료",
+    servicesCatalogPlacement: en ? "Introduction and link label for the brand and category listings." : "브랜드·분류 목록의 소개와 자료 링크 문구입니다.",
+    servicesInquirySection: en ? "Inquiry call to action" : "문의 유도",
+    servicesInquiryPlacement: en ? "The inquiry button label also appears on the service cards." : "문의 버튼 문구는 제공 서비스 카드에도 표시됩니다.",
+    greetingPlacement: en ? "The message displayed on the About page." : "회사 소개 페이지에 표시되는 인사말입니다.",
+    companyOverviewSection: en ? "Company profile" : "회사 개요",
+    companyContactSection: en ? "Contact and locations" : "연락처 및 위치",
+    companyRegistrationSection: en ? "Business registration" : "법인 등록 정보",
     servicesCtaButton: en ? "Inquiry button" : "문의 버튼 문구",
     servicesViewDocs: en ? "Document button" : "자료 보기 버튼 문구",
     servicesOfferings: en ? "Offerings" : "제공 서비스",
@@ -306,6 +334,9 @@ export function adminUi(locale: Locale) {
     servicesEmptyOfferings: en ? "No offerings yet." : "등록된 제공 서비스가 없습니다.",
     servicesEmptyBrands: en ? "No brands yet." : "등록된 브랜드가 없습니다.",
     clients: en ? "Clients" : "고객사",
+    clientsUnpublished: en
+      ? "Client records are stored in the admin. The current public site has no client listing."
+      : "고객사 정보는 관리자에서 보관합니다. 현재 공개 사이트에 고객사 목록이 없습니다.",
     clientsHint: en
       ? "Save after add/edit — applied to the site. If no logo, the name is shown."
       : "등록·수정 후 저장하면 사이트에 바로 반영됩니다. 로고가 없으면 이름으로 표시됩니다.",
@@ -385,6 +416,7 @@ export function adminUi(locale: Locale) {
       : "문의 양식으로 접수된 메시지입니다.",
     inquiriesEmpty: en ? "No inquiries yet." : "접수된 문의가 없습니다.",
     inquiriesRefresh: en ? "Refresh" : "새로고침",
+    inquiriesLoadFailed: en ? "Could not load inquiries." : "문의 내역을 불러오지 못했습니다.",
     inquiriesDelete: en ? "Delete" : "삭제",
     inquiryStatus: en ? "Status" : "상태",
     inquiryAssignee: en ? "Owner" : "담당자",

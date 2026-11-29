@@ -230,7 +230,7 @@ export function HeroSlidesEditor({
                     {slide.type === "video" ? ui.heroTypeVideo : ui.heroTypeImage}
                   </td>
                   <td className="max-w-[14rem] truncate px-3 py-2.5 font-medium text-[var(--ink)]">
-                    {shownHeadline(slide, hero.headline) || ui.noTitle}
+                    <button type="button" className="max-w-full truncate text-left hover:underline">{shownHeadline(slide, hero.headline) || ui.noTitle}</button>
                   </td>
                   <td className="hidden max-w-[10rem] truncate px-3 py-2.5 text-[var(--muted)] md:table-cell">
                     {slide.brand || "—"}
@@ -267,7 +267,7 @@ export function HeroSlidesEditor({
       )}
 
       {mode !== "list" && (
-        <div className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
+        <div data-admin-item-draft className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-sm font-bold text-[var(--ink)]">
               {mode === "create" ? ui.heroSlideAdd : ui.heroSlideEdit}

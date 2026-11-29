@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import type { Locale, SiteContent } from "@/lib/types";
 import type { VisitRange, VisitSource } from "@/lib/visits";
+import type { AdminSectionId } from "@/lib/admin-ui";
+import styles from "@/app/admin/admin.module.css";
 
 type Bucket = { label: string; count: number };
 type RecentVisit = {
@@ -125,12 +127,17 @@ function Bars({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="border border-[var(--line)] bg-white px-4 py-4">
-      <p className="text-[0.68rem] tracking-[0.16em] text-[var(--muted)] uppercase">{label}</p>
-      <p className="mt-2 font-display text-3xl tracking-[-0.04em]">{value}</p>
-    </div>
+function Stat({ label, value, onClick }: { label: string; value: string; onClick?: () => void }) {
+  const content = (
+    <>
+      <span className="block text-xs text-[var(--muted)]">{label}</span>
+      <span className="mt-2 block font-display text-2xl tracking-[-0.04em]">{value}</span>
+    </>
+  );
+  return onClick ? (
+    <button type="button" onClick={onClick} className={styles.statAction}>{content}</button>
+  ) : (
+    <div className={styles.panel}>{content}</div>
   );
 }
 
@@ -174,48 +181,54 @@ function contentGaps(content: SiteContent) {
   return { missingMedia, translation };
 }
 
-export function AdminDashboard({ locale, content }: { locale: Locale; content: SiteContent }) {
+export function AdminDashboard({ locale, content, onNavigate }: {
+  locale: Locale;
+  content: SiteContent;
+  onNavigate: (section: AdminSectionId) => void;
+}) {
   const t = copy(locale);
   const [range, setRange] = useState<VisitRange>("7d");
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [error, setError] = useState("");
-  const [ops, setOps] = useState({ inquiries: 0, mailReady: false, storageOk: true });
+  const [result, setResult] = useState<{ range: VisitRange; summary: Summary | null } | null>(null);
+  const [ops, setOps] = useState<{ inquiries: number; mailReady: boolean; storageOk: boolean } | null>(null);
+  const summary = result?.range === range ? result.summary : null;
+  const error = result?.range === range && !summary;
+  const unavailable = "—";
 
   const gaps = contentGaps(content);
 
   useEffect(() => {
     let cancelled = false;
-    setError("");
     void fetch(`/api/visits?range=${range}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("failed");
         return response.json() as Promise<Summary>;
       })
       .then((data) => {
-        if (!cancelled) setSummary(data);
+        if (!cancelled) setResult({ range, summary: data });
       })
       .catch(() => {
-        if (!cancelled) setError(t.failed);
+        if (!cancelled) setResult({ range, summary: null });
       });
     return () => {
       cancelled = true;
     };
-  }, [range, t.failed]);
+  }, [range]);
 
   useEffect(() => {
     let cancelled = false;
     void Promise.all([
-      fetch("/api/inquiries").then((response) => (response.ok ? response.json() : [])),
+      fetch("/api/inquiries").then((response) => (response.ok ? response.json() : null)),
       fetch("/api/mail").then((response) => (response.ok ? response.json() : null)),
       fetch("/api/storage").then((response) => (response.ok ? response.json() : null)),
     ]).then(([inquiries, mail, storage]) => {
-      if (cancelled) return;
-      const list = Array.isArray(inquiries) ? inquiries : [];
+      if (cancelled || !Array.isArray(inquiries) || !mail || !storage) return;
       setOps({
-        inquiries: list.filter((item) => !item?.status || item.status !== "replied").length,
+        inquiries: inquiries.filter((item) => !item?.status || item.status !== "replied").length,
         mailReady: Boolean(mail?.enabled && mail?.hasPassword && mail?.to),
         storageOk: storage?.state !== "setup",
       });
+    }).catch(() => {
+      if (!cancelled) setOps(null);
     });
     return () => {
       cancelled = true;
@@ -229,15 +242,18 @@ export function AdminDashboard({ locale, content }: { locale: Locale; content: S
           <p className="max-w-xl text-sm text-[var(--muted)]">{t.lead}</p>
           <p className="mt-2 text-xs text-[var(--muted)]">{t.adminExcluded}</p>
         </div>
-        <div className="flex border border-[var(--line)] bg-white">
+        <div className="flex flex-wrap gap-1">
           {RANGES.map((item) => (
             <button
               key={item}
               type="button"
-              onClick={() => setRange(item)}
-              className={`px-3 py-1.5 text-xs tracking-[0.08em] ${
-                range === item ? "bg-[var(--ink)] text-white" : "text-[var(--muted)]"
-              }`}
+              onClick={() => {
+                if (range === item) return;
+                setResult(null);
+                setRange(item);
+              }}
+              aria-pressed={range === item}
+              className={styles.secondary}
             >
               {t.ranges[item]}
             </button>
@@ -246,15 +262,15 @@ export function AdminDashboard({ locale, content }: { locale: Locale; content: S
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <Stat label={t.openInquiries} value={String(ops.inquiries)} />
+        <Stat label={t.openInquiries} value={ops ? String(ops.inquiries) : unavailable} onClick={() => onNavigate("inquiries")} />
         <Stat label={t.missingMedia} value={String(gaps.missingMedia)} />
         <Stat label={t.translation} value={String(gaps.translation)} />
-        <Stat label={t.storage} value={ops.storageOk ? t.storageOk : t.storageSetup} />
-        <Stat label={t.mail} value={ops.mailReady ? t.mailOn : t.mailOff} />
+        <Stat label={t.storage} value={ops ? ops.storageOk ? t.storageOk : t.storageSetup : unavailable} onClick={() => onNavigate("system")} />
+        <Stat label={t.mail} value={ops ? ops.mailReady ? t.mailOn : t.mailOff : unavailable} onClick={() => onNavigate("mail")} />
         <Stat label={t.backup} value={t.backupNone} />
       </div>
 
-      {error ? <p className="mt-6 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="mt-6 text-sm text-red-700">{t.failed}</p> : null}
       {!summary && !error ? <p className="mt-6 text-sm text-[var(--muted)]">{t.loading}</p> : null}
 
       {summary ? (

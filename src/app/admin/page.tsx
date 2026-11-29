@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import styles from "./admin.module.css";
 import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type {
   CertificateItem,
@@ -16,10 +18,12 @@ import { sortPerformances } from "@/lib/types";
 import type { Inquiry } from "@/lib/inquiry";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { HeroSlidesEditor } from "@/components/admin/HeroSlidesEditor";
+import { EditorColumns, EditorSection, Field, TextArea } from "@/components/admin/EditorLayout";
 import { ServicesEditor } from "@/components/admin/ServicesEditor";
 import {
   adminMenu,
   adminMenuGroups,
+  adminPreviewPaths,
   adminUi,
   type AdminSectionId,
   type AdminUi,
@@ -37,6 +41,10 @@ function AdminMark({ className = "" }: { className?: string }) {
   );
 }
 
+function hasOpenItemDraft() {
+  return document.querySelector("[data-admin-item-draft]") !== null;
+}
+
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -46,7 +54,7 @@ export default function AdminPage() {
   const [section, setSection] = useState<AdminSectionId>("dashboard");
   const [heroSlideMode, setHeroSlideMode] = useState<"list" | "create" | "edit">("list");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [statusKey, setStatusKey] = useState<"" | "saved" | "failed">("");
+  const [statusKey, setStatusKey] = useState<"" | "failed">("");
   const [saving, setSaving] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [uploadsState, setUploadsState] = useState<"ok" | "setup" | "">("");
@@ -54,7 +62,11 @@ export default function AdminPage() {
   const [savedAt, setSavedAt] = useState("");
   const [dirty, setDirty] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
-  const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveInFlight = useRef(false);
+  const [loadError, setLoadError] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
   const contentRef = useRef<SiteContent | null>(null);
   const savedRef = useRef("");
 
@@ -70,36 +82,67 @@ export default function AdminPage() {
     }
   }, []);
 
-  const load = useCallback(async () => {
-    const authRes = await fetch("/api/auth");
-    const authData = await authRes.json();
-    setAuthed(Boolean(authData.authenticated));
-    setChecking(false);
+  const load = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const authRes = await fetch("/api/auth", { signal });
+      if (!authRes.ok) throw new Error("Session unavailable");
+      const { authenticated } = (await authRes.json()) as { authenticated: boolean };
+      if (signal?.aborted) return;
+      setAuthed(authenticated);
 
-    if (authData.authenticated) {
-      const res = await fetch("/api/content");
-      const data = (await res.json()) as SiteContent;
-      contentRef.current = data;
-      savedRef.current = JSON.stringify(data);
-      setDirty(false);
-      setContent(data);
-      void loadStorageStatus();
+      if (authenticated) {
+        const res = await fetch("/api/content", { signal });
+        if (!res.ok) throw new Error("Content unavailable");
+        const data = (await res.json()) as SiteContent;
+        if (signal?.aborted) return;
+        contentRef.current = data;
+        savedRef.current = JSON.stringify(data);
+        setDirty(false);
+        setContent(data);
+        void loadStorageStatus();
+      }
+      setLoadError(false);
+    } catch {
+      if (!signal?.aborted) setLoadError(true);
+    } finally {
+      if (!signal?.aborted) setChecking(false);
     }
   }, [loadStorageStatus]);
 
   useEffect(() => {
-    load();
+    const controller = new AbortController();
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void load(controller.signal);
+    });
+    return () => controller.abort();
   }, [load]);
 
   useEffect(() => {
-    return () => {
-      if (persistTimer.current) clearTimeout(persistTimer.current);
-    };
-  }, []);
+    if (!sidebarOpen) return;
+    sidebar.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+    function onMenuKey(event: KeyboardEvent) {
+      if (window.matchMedia("(min-width: 64rem)").matches) return;
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+        menuToggle.current?.focus();
+      }
+      if (event.key !== "Tab") return;
+      const controls = sidebar.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)");
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+    window.addEventListener("keydown", onMenuKey);
+    return () => window.removeEventListener("keydown", onMenuKey);
+  }, [sidebarOpen]);
 
   useEffect(() => {
     function onLeave(event: BeforeUnloadEvent) {
-      if (!dirty) return;
+      if (!dirty && !hasOpenItemDraft()) return;
       event.preventDefault();
       event.returnValue = "";
     }
@@ -109,53 +152,74 @@ export default function AdminPage() {
 
   async function onLogin(e: FormEvent) {
     e.preventDefault();
+    if (authBusy) return;
+    setAuthBusy(true);
     setLoginError("");
-    const res = await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
-    if (!res.ok) {
-      setLoginError("비밀번호가 올바르지 않습니다.");
-      return;
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (res.status === 401) {
+        setLoginError("비밀번호가 올바르지 않습니다.");
+        return;
+      }
+      if (!res.ok) throw new Error("Login unavailable");
+      setPassword("");
+      await load();
+    } catch {
+      setLoginError("로그인할 수 없습니다. 관리자 설정과 연결 상태를 확인하세요.");
+    } finally {
+      setAuthBusy(false);
     }
-    setPassword("");
-    setAuthed(true);
-    const contentRes = await fetch("/api/content");
-    const data = (await contentRes.json()) as SiteContent;
-    contentRef.current = data;
-    savedRef.current = JSON.stringify(data);
-    setDirty(false);
-    setContent(data);
-    void loadStorageStatus();
   }
 
   async function onLogout() {
-    await fetch("/api/auth", { method: "DELETE" });
-    setAuthed(false);
-    setContent(null);
-    contentRef.current = null;
+    if (saveInFlight.current || authBusy || ((dirty || hasOpenItemDraft()) && !window.confirm(t.unsavedLeave))) return;
+    setAuthBusy(true);
+    try {
+      const res = await fetch("/api/auth", { method: "DELETE" });
+      if (!res.ok) throw new Error("Logout unavailable");
+      setAuthed(false);
+      setContent(null);
+      setDirty(false);
+      setSavedAt("");
+      setStatusKey("");
+      setSection("dashboard");
+      setSidebarOpen(false);
+      contentRef.current = null;
+      savedRef.current = "";
+    } catch {
+      window.alert(editLocale === "ko" ? "로그아웃에 실패했습니다. 다시 시도하세요." : "Could not sign out. Try again.");
+    } finally {
+      setAuthBusy(false);
+    }
   }
 
-  const persistContent = useCallback(async (next: SiteContent) => {
+  async function persistContent(next: SiteContent) {
+    if (saveInFlight.current || authBusy) return;
+    saveInFlight.current = true;
     setSaving(true);
     setStatusKey("");
-    const res = await fetch("/api/content", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    });
-    setSaving(false);
-    if (!res.ok) {
+    try {
+      const snapshot = JSON.stringify(next);
+      const res = await fetch("/api/content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: snapshot,
+      });
+      if (!res.ok) throw new Error("Save failed");
+      savedRef.current = snapshot;
+      setDirty(JSON.stringify(contentRef.current) !== snapshot);
+      setSavedAt(new Date().toISOString());
+    } catch {
       setStatusKey("failed");
-      return false;
+    } finally {
+      saveInFlight.current = false;
+      setSaving(false);
     }
-    savedRef.current = JSON.stringify(next);
-    setDirty(false);
-    setSavedAt(new Date().toISOString());
-    setStatusKey("saved");
-    return true;
-  }, []);
+  }
 
   function buildNextContent(next: LocaleContent): SiteContent | null {
     const current = contentRef.current;
@@ -175,17 +239,37 @@ export default function AdminPage() {
   async function saveNow() {
     const next = contentRef.current;
     if (!next || saving) return;
+    if (hasOpenItemDraft()) {
+      window.alert(t.applyItemBeforePublish);
+      return;
+    }
     await persistContent(next);
   }
 
   function discardChanges() {
-    if (!savedRef.current) return;
+    if (!savedRef.current || !window.confirm(
+      editLocale === "ko" ? "저장하지 않은 모든 언어의 변경사항을 취소할까요?" : "Discard unpublished changes across all languages?",
+    )) return;
     const next = JSON.parse(savedRef.current) as SiteContent;
     contentRef.current = next;
     setContent(next);
     setDirty(false);
     setStatusKey("");
     setEditorKey((value) => value + 1);
+  }
+
+  if (loadError) {
+    return (
+      <div className={styles.center} lang="ko">
+        <div className={styles.login}>
+          <p role="alert">관리자 데이터를 불러오지 못했습니다.</p>
+          <button type="button" className={styles.primary} disabled={checking} onClick={() => {
+            setChecking(true);
+            void load();
+          }}>다시 시도</button>
+        </div>
+      </div>
+    );
   }
 
   if (checking) {
@@ -198,15 +282,14 @@ export default function AdminPage() {
 
   if (!authed) {
     return (
-      <div className="flex min-h-[100svh] items-center justify-center bg-[var(--bg)] px-4 py-8">
+      <div className={styles.center} lang="ko">
         <form
           onSubmit={onLogin}
-          className="w-full max-w-sm border border-[var(--line)] bg-white p-6 shadow-sm sm:p-8"
+          className={styles.login}
         >
           <div className="flex items-center gap-3">
             <AdminMark className="h-10 w-10 text-lg" />
             <div>
-              <p className="text-xs font-semibold tracking-[0.14em] text-[var(--steel)]">ADMIN</p>
               <h1 className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl">
                 관리자 로그인
               </h1>
@@ -217,19 +300,21 @@ export default function AdminPage() {
             비밀번호
             <input
               type="password"
+              autoComplete="current-password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="mt-2 w-full border border-[var(--line)] px-3 py-2.5 outline-none focus:border-[var(--navy)]"
               autoFocus
             />
           </label>
-          {loginError && <p className="mt-3 text-sm text-red-600">{loginError}</p>}
-          <button type="submit" className="btn btn-primary mt-6 w-full">
-            로그인
+          {loginError && <p role="alert" className="mt-3 text-sm text-red-700">{loginError}</p>}
+          <button type="submit" className={styles.primary + " mt-6 w-full"} disabled={authBusy}>
+            {authBusy ? "로그인 중…" : "로그인"}
           </button>
-          <a href="/" className="mt-4 block text-center text-sm text-[var(--muted)] hover:text-[var(--ink)]">
+          <Link href="/" className="mt-4 block text-center text-sm text-[var(--muted)] hover:text-[var(--ink)]">
             ← 사이트로 돌아가기
-          </a>
+          </Link>
         </form>
       </div>
     );
@@ -247,28 +332,40 @@ export default function AdminPage() {
   const menu = adminMenu(editLocale);
   const menuGroups = adminMenuGroups(editLocale);
   const t = adminUi(editLocale);
-  const activeMenu = menu.find((m) => m.id === section)!;
+  const activeMenu = menu.find((item) => item.id === section)!;
+  const previewPath = adminPreviewPaths[section];
+  const editingContent = Boolean(previewPath) || section === "clients";
+
+  function navigate(next: AdminSectionId) {
+    if (next !== section && hasOpenItemDraft() && !window.confirm(t.leaveItemDraft)) return;
+    if (next !== section) setHeroSlideMode("list");
+    setSection(next);
+    setSidebarOpen(false);
+    if (sidebarOpen) menuToggle.current?.focus();
+  }
 
   return (
-    <div className="flex h-[100svh] w-full overflow-hidden bg-[var(--bg)]">
+    <div className={styles.shell} lang={editLocale}>
       {/* Mobile overlay */}
       {sidebarOpen && (
         <button
           type="button"
           className="fixed inset-0 z-30 bg-black/35 lg:hidden"
           aria-label={t.closeMenu}
-          onClick={() => setSidebarOpen(false)}
+          tabIndex={-1}
+          onClick={() => navigate(section)}
         />
       )}
 
       {/* Sidebar — fixed in viewport; only its own nav scrolls if needed */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-[100svh] w-[min(18rem,85vw)] flex-col border-r border-[var(--line)] bg-white text-[var(--ink)] transition-transform duration-200 lg:static lg:z-0 lg:w-60 lg:shrink-0 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={styles.sidebar}
+        ref={sidebar}
+        data-open={sidebarOpen}
+        id="admin-sidebar"
       >
         <div className="shrink-0 border-b border-[var(--line)] px-5 py-5">
-          <a href="/" className="flex items-center gap-3" aria-label="Kumsung Engineering Private Limited">
+          <Link href="/" className="flex items-center gap-3" aria-label="Kumsung Engineering Private Limited">
             <AdminMark className="h-9 w-9 text-base" />
             <span>
               <span className="block font-display text-sm tracking-[-0.03em]">Kumsung</span>
@@ -276,10 +373,10 @@ export default function AdminPage() {
                 Admin
               </span>
             </span>
-          </a>
+          </Link>
         </div>
 
-        <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+        <nav aria-label={editLocale === "ko" ? "관리자 메뉴" : "Admin navigation"} className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
           {menuGroups.map((group, groupIndex) => (
             <div key={group.id} className={groupIndex === 0 ? "" : "mt-3 border-t border-[var(--line)] pt-3"}>
               <p className="px-3 pb-1.5 text-[0.65rem] tracking-[0.14em] text-[var(--muted)] uppercase">
@@ -292,14 +389,9 @@ export default function AdminPage() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => {
-                        if (item.id !== section && dirty && !window.confirm(t.unsavedLeave)) return;
-                        setSection(item.id);
-                        setSidebarOpen(false);
-                      }}
-                      className={`flex w-full px-3 py-2.5 text-left text-sm transition-colors ${
-                        active ? "bg-[var(--ink)] text-white" : "text-[var(--ink)] hover:bg-[var(--bg)]"
-                      }`}
+                      onClick={() => navigate(item.id)}
+                      aria-current={active ? "page" : undefined}
+                      className={styles.navItem}
                     >
                       {item.label}
                     </button>
@@ -311,12 +403,13 @@ export default function AdminPage() {
         </nav>
 
         <div className="shrink-0 space-y-2 border-t border-[var(--line)] px-5 py-4 text-sm">
-          <a href="/" className="block text-[var(--muted)] hover:text-[var(--ink)]">
+          <Link href="/" target="_blank" rel="noreferrer" className="block text-[var(--muted)] hover:text-[var(--ink)]">
             {t.viewSite}
-          </a>
+          </Link>
           <button
             type="button"
             onClick={onLogout}
+            disabled={saving || authBusy}
             className="block text-[var(--muted)] hover:text-[var(--ink)]"
           >
             {t.logout}
@@ -326,13 +419,16 @@ export default function AdminPage() {
 
       {/* Main — header fixed; only body scrolls */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="z-20 shrink-0 border-b border-[var(--line)] bg-white/95 backdrop-blur">
+        <header className={styles.header}>
           <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-4 md:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--line)] lg:hidden"
+                ref={menuToggle}
                 aria-label={t.openMenu}
+                aria-expanded={sidebarOpen}
+                aria-controls="admin-sidebar"
                 onClick={() => setSidebarOpen(true)}
               >
                 <span className="flex w-4 flex-col gap-1">
@@ -343,129 +439,104 @@ export default function AdminPage() {
               </button>
               <AdminMark className="hidden h-8 w-8 text-sm sm:inline-flex lg:hidden" />
               <div className="min-w-0">
-                <h1 className="font-display truncate text-base font-bold sm:text-lg md:text-xl">
+                <h1 className="font-display text-lg font-bold sm:text-xl">
                   {activeMenu.label}
                 </h1>
+                <p className="text-xs text-[var(--muted)]">{activeMenu.desc}</p>
               </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-              {section !== "dashboard" &&
-              section !== "inquiries" &&
-              section !== "mail" &&
-              section !== "security" &&
-              section !== "system" ? (
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+              {editingContent || dirty || saving || statusKey === "failed" ? (
                 <>
-                  <p className="text-xs text-[var(--muted)]">
-                    {saving
-                      ? t.saving
-                      : statusKey === "failed"
-                        ? t.saveFailed
-                        : dirty
-                          ? t.unsaved
-                          : savedAt
-                            ? t.savedAt(
-                                new Date(savedAt).toLocaleTimeString(
-                                  editLocale === "ko" ? "ko-KR" : "en-GB",
-                                  { hour: "2-digit", minute: "2-digit" },
-                                ),
-                              )
-                            : t.noChanges}
-                  </p>
-                  <a
-                    href={
-                      section === "greeting" || section === "company" || section === "history"
-                        ? "/about"
-                        : section === "team"
-                          ? "/team"
-                          : section === "services"
-                            ? "/services"
-                            : section === "performance"
-                              ? "/performance"
-                              : section === "gallery"
-                                ? "/gallery"
-                                : "/"
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                    className="border border-[var(--line)] px-3 py-1.5 text-xs"
-                  >
-                    {t.preview}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={discardChanges}
-                    disabled={!dirty || saving}
-                    className="border border-[var(--line)] px-3 py-1.5 text-xs disabled:opacity-40"
-                  >
-                    {t.discard}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void saveNow()}
-                    disabled={!dirty || saving}
-                    className="bg-[var(--ink)] px-3 py-1.5 text-xs text-white disabled:opacity-40"
-                  >
-                    {saving ? t.saving : t.save}
-                  </button>
-                  {(["ko", "en"] as const).map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => {
-                        if (code === editLocale) return;
-                        if (dirty && !window.confirm(t.unsavedLeave)) return;
-                        setEditLocale(code);
-                        setStatusKey("");
-                      }}
-                      className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
-                        editLocale === code
-                          ? "bg-[var(--ink)] text-white"
-                          : "border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]"
-                      }`}
+                  {editingContent && (
+                    <div role="group" aria-label={editLocale === "ko" ? "편집 언어" : "Editing language"} className={styles.localeControls}>
+                      {(["ko", "en"] as const).map((code) => (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => {
+                            if (code === editLocale || (hasOpenItemDraft() && !window.confirm(t.leaveItemDraft))) return;
+                            setHeroSlideMode("list");
+                            setEditLocale(code);
+                          }}
+                          aria-pressed={editLocale === code}
+                          aria-label={code === "ko" ? "한국어" : "English"}
+                          className={styles.secondary}
+                        >
+                          {code === "ko" ? "한국어" : "English"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className={styles.publishControls}>
+                    <p role="status" data-state={statusKey === "failed" ? "failed" : dirty ? "dirty" : "clean"} className={styles.saveState}>
+                      {saving
+                        ? t.saving
+                        : statusKey === "failed"
+                          ? t.saveFailed
+                          : dirty
+                            ? t.unsaved
+                            : savedAt
+                              ? t.savedAt(
+                                  new Date(savedAt).toLocaleTimeString(
+                                    editLocale === "ko" ? "ko-KR" : "en-GB",
+                                    { hour: "2-digit", minute: "2-digit" },
+                                  ),
+                                )
+                              : t.noChanges}
+                    </p>
+                    {previewPath && <Link
+                      href={previewPath}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={styles.secondary}
                     >
-                      {code === "ko" ? "KO" : "EN"}
+                      {editLocale === "ko" ? "공개 페이지" : "Published page"}
+                    </Link>}
+                    <button
+                      type="button"
+                      onClick={discardChanges}
+                      disabled={!dirty || saving || authBusy}
+                      className={styles.secondary}
+                    >
+                      {t.discard}
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => void saveNow()}
+                      disabled={!dirty || saving || authBusy}
+                      className={styles.primary}
+                    >
+                      {saving ? t.saving : editLocale === "ko" ? "저장 및 게시" : "Save and publish"}
+                    </button>
+                  </div>
                 </>
               ) : null}
             </div>
           </div>
         </header>
 
-        {uploadsState ? (
-          <button
-            type="button"
-            onClick={() => {
-              if (section !== "system" && dirty && !window.confirm(t.unsavedLeave)) return;
-              setSection("system");
-            }}
-            className={`shrink-0 border-b px-3 py-2 text-left text-sm sm:px-4 md:px-6 lg:px-8 ${
-              uploadsState === "ok"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-950"
-                : "border-amber-300 bg-amber-50 text-amber-950"
-            }`}
-          >
-            <span className="font-semibold">
-              {uploadsState === "ok" ? t.storageOk : t.storageSetup}
-            </span>
-            <span className="ml-3 underline">{t.storageOpen}</span>
+        {uploadsState === "setup" && section !== "system" && (
+          <button type="button" onClick={() => navigate("system")} className={styles.warning}>
+            {t.storageSetup} <span className="ml-2 underline">{t.storageOpen}</span>
           </button>
-        ) : null}
+        )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-auto">
+        <main className={styles.workspace}>
         {section === "dashboard" ? (
-          <AdminDashboard locale={editLocale} content={content} />
+          <AdminDashboard locale={editLocale} content={content} onNavigate={navigate} />
         ) : section === "system" ? (
           <div className="px-3 py-5 sm:px-4 md:px-6 md:py-6 lg:px-8">
             <Panel title={t.systemTitle}>
               <p className="text-sm font-semibold">
-                {uploadsState === "setup" ? t.storageSetup : t.storageOk}
+                {uploadsState === "setup" ? t.storageSetup : uploadsState === "ok" ? t.storageOk :
+                  editLocale === "ko" ? "저장소 상태를 확인할 수 없습니다." : "Storage status is unavailable."}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+              {uploadsState && <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
                 {uploadsState === "setup" ? t.systemSetup : t.systemOk}
-              </p>
-              {uploadsState !== "setup" && !storageRailway ? (
+              </p>}
+              {uploadsState === "ok" && !storageRailway ? (
                 <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{t.systemLocal}</p>
               ) : null}
               {uploadsState === "setup" ? (
@@ -494,7 +565,12 @@ export default function AdminPage() {
           </div>
         ) : (
         <div className="px-3 py-5 sm:px-4 md:px-6 md:py-6 lg:px-8">
-            <div key={`${editLocale}-${editorKey}`} className="w-full min-w-0">
+            <div key={`${editLocale}-${editorKey}`} className={styles.editorStack}>
+              {editingContent && (
+                <p className="border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--muted)]">
+                  {t.languageFallbackHint}
+                </p>
+              )}
               {section === "hero" && (
                 <Panel
                   title={t.hero}
@@ -575,7 +651,7 @@ export default function AdminPage() {
               )}
 
               {section === "greeting" && (
-                <Panel title={t.greeting}>
+                <EditorSection title={t.greeting} description={t.greetingPlacement}>
                   <Field
                     label={t.title}
                     value={localeContent.greeting.title}
@@ -597,43 +673,32 @@ export default function AdminPage() {
                       })
                     }
                   />
-                </Panel>
+                </EditorSection>
               )}
 
               {section === "company" && (
                 <>
-                  <Panel title={t.company} layout="table">
-                    {(
-                      [
-                        "legalName",
-                        "founded",
-                        "employees",
-                        "businessType",
-                        "businessItem",
-                        "branchIndia",
-                        "branchIndiaMapEmbed",
-                        "chennaiOffice",
-                        "chennaiMapEmbed",
-                        "cin",
-                        "pan",
-                        "tan",
-                        "email",
-                        "phone",
-                      ] as const
-                    ).map((key) => (
-                      <ListRow
-                        key={key}
-                        label={t.companyFields[key]}
-                        value={localeContent.company[key]}
-                        onChange={(v) =>
-                          updateLocale({
-                            ...localeContent,
-                            company: { ...localeContent.company, [key]: v },
-                          })
-                        }
-                      />
-                    ))}
-                  </Panel>
+                  {([
+                    { title: t.companyOverviewSection, keys: ["legalName", "founded", "employees", "businessType", "businessItem"] },
+                    { title: t.companyContactSection, keys: ["email", "phone", "chennaiOffice", "chennaiMapEmbed", "branchIndia", "branchIndiaMapEmbed"] },
+                    { title: t.companyRegistrationSection, keys: ["cin", "pan", "tan"] },
+                  ] as const).map(({ title, keys }) => (
+                    <EditorSection key={title} title={title}>
+                      <EditorColumns>
+                        {keys.map((key) => (
+                          <Field
+                            key={key}
+                            label={t.companyFields[key]}
+                            value={localeContent.company[key]}
+                            onChange={(value) => updateLocale({
+                              ...localeContent,
+                              company: { ...localeContent.company, [key]: value },
+                            })}
+                          />
+                        ))}
+                      </EditorColumns>
+                    </EditorSection>
+                  ))}
 
                   <CertificatesEditor
                     ui={t}
@@ -674,6 +739,8 @@ export default function AdminPage() {
               )}
 
               {section === "clients" && (
+                <>
+                <p className="text-sm text-[var(--muted)]">{t.clientsUnpublished}</p>
                 <ClientsEditor
                   ui={t}
                   clients={
@@ -685,6 +752,7 @@ export default function AdminPage() {
                   }
                   onChange={(clients) => updateLocale({ ...localeContent, clients })}
                 />
+                </>
               )}
 
               {section === "team" && (
@@ -719,7 +787,7 @@ export default function AdminPage() {
             </div>
         </div>
         )}
-        </div>
+        </main>
       </div>
     </div>
   );
@@ -731,7 +799,7 @@ function ensureHistoryIds(items: HistoryItem[]): HistoryItem[] {
       ? item
       : {
           ...item,
-          id: `h-${index}-${Math.random().toString(36).slice(2, 9)}`,
+          id: `h-${index}-legacy`,
         },
   );
 }
@@ -743,69 +811,28 @@ function HistoryEditor({
   items: HistoryItem[];
   onChange: (items: HistoryItem[]) => void;
 }) {
-  const [rows, setRows] = useState(() => ensureHistoryIds(items));
+  const rows = ensureHistoryIds(items);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const rowsRef = useRef(rows);
-  const typingRef = useRef(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
-
-  // 외부(언어 전환 등)에서 목록이 바뀌면 동기화. 입력 중에는 덮어쓰지 않음.
-  useEffect(() => {
-    if (typingRef.current) return;
-    setRows(ensureHistoryIds(items));
-  }, [items]);
-
-  useEffect(() => {
-    return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-    };
-  }, []);
-
-  function commit(next: HistoryItem[]) {
-    setRows(next);
-    rowsRef.current = next;
-    onChange(next);
-  }
 
   function updateItem(index: number, patch: Partial<HistoryItem>) {
-    typingRef.current = true;
-    const next = rowsRef.current.map((item, i) => (i === index ? { ...item, ...patch } : item));
-    commit(next);
-  }
-
-  function finishTyping() {
-    typingRef.current = false;
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    onChange(rowsRef.current);
+    onChange(rows.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   }
 
   function addItem() {
-    typingRef.current = false;
-    const next = [...rowsRef.current, { id: `h-${Date.now()}`, date: "", detail: "" }];
-    commit(next);
-    setOpenIndex(next.length - 1);
+    onChange([...rows, { id: crypto.randomUUID(), date: "", detail: "" }]);
+    setOpenIndex(rows.length);
   }
 
   function removeItem(index: number) {
-    typingRef.current = false;
-    commit(
-      rowsRef.current.filter((_, i) => i !== index),
-    );
+    onChange(rows.filter((_, i) => i !== index));
   }
 
   function moveItem(index: number, direction: -1 | 1) {
     const nextIndex = index + direction;
-    if (nextIndex < 0 || nextIndex >= rowsRef.current.length) return;
-    typingRef.current = false;
-    const copy = [...rowsRef.current];
-    const tmp = copy[index];
-    copy[index] = copy[nextIndex];
-    copy[nextIndex] = tmp;
-    commit(copy);
+    if (nextIndex < 0 || nextIndex >= rows.length) return;
+    const next = [...rows];
+    [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
+    onChange(next);
   }
 
   const openItem = openIndex !== null ? rows[openIndex] : null;
@@ -822,7 +849,6 @@ function HistoryEditor({
             <button
               type="button"
               onClick={() => {
-                finishTyping();
                 setOpenIndex(null);
               }}
               className="text-sm text-[var(--muted)] hover:underline"
@@ -835,7 +861,6 @@ function HistoryEditor({
             <input
               value={openItem.date}
               onChange={(e) => updateItem(openIndex, { date: e.target.value })}
-              onBlur={finishTyping}
               placeholder="2021.11"
               className="w-full border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--navy)]"
             />
@@ -845,7 +870,6 @@ function HistoryEditor({
             <input
               value={openItem.detail}
               onChange={(e) => updateItem(openIndex, { detail: e.target.value })}
-              onBlur={finishTyping}
               placeholder="연혁 내용을 입력하세요"
               className="w-full border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--navy)]"
             />
@@ -864,7 +888,6 @@ function HistoryEditor({
             <button
               type="button"
               onClick={() => {
-                finishTyping();
                 setOpenIndex(null);
               }}
               className="btn border border-[var(--line)] bg-white text-sm"
@@ -940,7 +963,7 @@ function ensurePerformanceIds(items: PerformanceItem[]): PerformanceItem[] {
         ? item
         : {
             ...item,
-            id: `p-${index}-${Math.random().toString(36).slice(2, 9)}`,
+            id: `p-${index}-legacy`,
           },
     ),
     true,
@@ -956,32 +979,17 @@ function PerformanceEditor({
   items: PerformanceItem[];
   onSave: (items: PerformanceItem[]) => void | Promise<void>;
 }) {
-  const [rows, setRows] = useState(() => ensurePerformanceIds(items));
+  const rows = ensurePerformanceIds(items);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [dirty, setDirty] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (dirty) return;
-    setRows(ensurePerformanceIds(items));
-  }, [items, dirty]);
-
   function updateItem(index: number, patch: Partial<PerformanceItem>) {
-    setDirty(true);
-    setRows((prev) => {
-      const next = prev.map((item, i) => (i === index ? { ...item, ...patch } : item));
-      onSave(next);
-      return next;
-    });
+    onSave(rows.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   }
 
   function addItem() {
-    const id = `p-${Date.now()}`;
-    setRows((prev) => {
-      const next = [...prev, { id, date: "", detail: "", client: "" }];
-      onSave(next);
-      return next;
-    });
+    const id = crypto.randomUUID();
+    onSave([...rows, { id, date: "", detail: "", client: "" }]);
     setOpenId(id);
   }
 
@@ -991,15 +999,9 @@ function PerformanceEditor({
 
   function confirmRemove() {
     if (pendingDelete === null) return;
-    const index = pendingDelete;
+    if (rows[pendingDelete]?.id === openId) setOpenId(null);
+    onSave(rows.filter((_, i) => i !== pendingDelete));
     setPendingDelete(null);
-    setDirty(true);
-    setRows((prev) => {
-      if (prev[index]?.id === openId) setOpenId(null);
-      const next = prev.filter((_, i) => i !== index);
-      onSave(next);
-      return next;
-    });
   }
 
   const openIndex = rows.findIndex((item) => item.id === openId);
@@ -1026,7 +1028,7 @@ function PerformanceEditor({
               />
             </label>
             <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">{ui.detail}</span>
+              <span className="font-medium">{ui.performanceName}</span>
               <input
                 value={openItem.detail}
                 onChange={(e) => updateItem(openIndex, { detail: e.target.value })}
@@ -1041,6 +1043,18 @@ function PerformanceEditor({
                 className="w-full border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--navy)]"
               />
             </label>
+            <TextArea
+              label={ui.performanceScope}
+              value={openItem.scope || ""}
+              onChange={(scope) => updateItem(openIndex, { scope })}
+              rows={3}
+            />
+            <ProjectCoverField
+              key={openItem.id}
+              ui={ui}
+              image={openItem.image || ""}
+              onChange={(image) => updateItem(openIndex, { image })}
+            />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
@@ -1100,6 +1114,61 @@ function PerformanceEditor({
         />
       )}
     </>
+  );
+}
+
+function ProjectCoverField({ ui, image, onChange }: { ui: AdminUi; image: string; onChange: (url: string) => void }) {
+  const [uploading, setUploading] = useState(false);
+  const [pendingImage, setPendingImage] = useState("");
+  const [error, setError] = useState("");
+
+  async function upload(file: File) {
+    setUploading(true);
+    setError("");
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body });
+      if (!response.ok) throw new Error("Upload failed");
+      const { url } = (await response.json()) as { url?: string };
+      if (!url) throw new Error("Missing image URL");
+      setPendingImage(url);
+    } catch {
+      setError(ui.heroUploadFailed);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-3" data-admin-item-draft={pendingImage || uploading ? "" : undefined}>
+      <ImageAttach
+        label={ui.performanceCover}
+        hint={ui.performanceCoverHint}
+        value={pendingImage || image}
+        uploading={uploading}
+        fit="contain"
+        onFile={(file) => void upload(file)}
+        onClear={() => {
+          if (pendingImage) setPendingImage("");
+          else onChange("");
+        }}
+      />
+      {pendingImage && (
+        <button
+          type="button"
+          className={styles.secondary}
+          disabled={uploading}
+          onClick={() => {
+            onChange(pendingImage);
+            setPendingImage("");
+          }}
+        >
+          {ui.performanceApplyCover}
+        </button>
+      )}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+    </div>
   );
 }
 
@@ -1423,17 +1492,33 @@ function InquiriesPanel({ ui }: { ui: AdminUi }) {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch("/api/inquiries");
-    if (res.ok) {
-      setItems((await res.json()) as Inquiry[]);
+  const [error, setError] = useState(false);
+  const load = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const res = await fetch("/api/inquiries", { signal });
+      if (!res.ok) throw new Error("Inquiries unavailable");
+      const next = (await res.json()) as Inquiry[];
+      if (signal?.aborted) return;
+      setItems(next);
+      setError(false);
+    } catch {
+      if (!signal?.aborted) setError(true);
+    } finally {
+      if (!signal?.aborted) setLoading(false);
     }
-    setLoading(false);
   }, []);
 
-  useEffect(() => {
+  function refresh() {
+    setLoading(true);
     void load();
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void load(controller.signal);
+    });
+    return () => controller.abort();
   }, [load]);
 
   async function confirmRemove() {
@@ -1470,6 +1555,7 @@ function InquiriesPanel({ ui }: { ui: AdminUi }) {
   return (
     <>
       <Panel title={ui.inquiriesTitle} hint={selected ? undefined : ui.inquiriesHint}>
+        {error && <div role="alert"><p>{ui.inquiriesLoadFailed}</p><button type="button" onClick={refresh} className={styles.secondary}>{ui.inquiriesRefresh}</button></div>}
         {loading ? (
           <p className="text-sm text-[var(--muted)]">{ui.inquiriesLoading}</p>
         ) : selected ? (
@@ -1803,7 +1889,7 @@ function ClientsEditor({
                     </div>
                   </td>
                   <td className="max-w-[16rem] truncate px-3 py-2.5 font-medium text-[var(--ink)]">
-                    {item.name || "(이름 없음)"}
+                    <button type="button" className="max-w-full truncate text-left hover:underline">{item.name || "(이름 없음)"}</button>
                   </td>
                 </tr>
               ))
@@ -1815,7 +1901,7 @@ function ClientsEditor({
       )}
 
       {mode !== "list" && (
-        <div className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
+        <div data-admin-item-draft className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-sm font-bold text-[var(--ink)]">
               {mode === "create" ? "고객사 등록" : "고객사 수정"}
@@ -2054,7 +2140,7 @@ function TeamEditor({
                   </td>
                   <td className="px-3 py-2.5 text-[var(--muted)]">{row.label}</td>
                   <td className="max-w-[10rem] truncate px-3 py-2.5 font-medium text-[var(--ink)]">
-                    {row.person.name || "(이름 없음)"}
+                    <button type="button" className="max-w-full truncate text-left hover:underline">{row.person.name || "(이름 없음)"}</button>
                   </td>
                   <td className="hidden max-w-[12rem] truncate px-3 py-2.5 text-[var(--muted)] md:table-cell">
                     {row.person.role || "—"}
@@ -2069,7 +2155,7 @@ function TeamEditor({
       )}
 
       {mode !== "list" && (
-        <div className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
+        <div data-admin-item-draft className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-sm font-bold text-[var(--ink)]">
               {mode === "create"
@@ -2327,7 +2413,7 @@ function CertificatesEditor({
         )}
 
         {mode !== "list" && (
-          <div className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
+          <div data-admin-item-draft className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-[var(--ink)]">
                 {mode === "create" ? ui.certificatesCreate : ui.certificatesEdit}
@@ -2576,7 +2662,7 @@ function GalleryEditor({
                     </div>
                   </td>
                   <td className="max-w-[12rem] truncate px-3 py-2.5 font-medium text-[var(--ink)]">
-                    {item.title || "(제목 없음)"}
+                    <button type="button" className="max-w-full truncate text-left hover:underline">{item.title || "(제목 없음)"}</button>
                   </td>
                   <td className="hidden max-w-[16rem] truncate px-3 py-2.5 text-[var(--muted)] md:table-cell">
                     {item.caption || "—"}
@@ -2613,7 +2699,7 @@ function GalleryEditor({
       )}
 
       {mode !== "list" && (
-        <div className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
+        <div data-admin-item-draft className="border border-[var(--navy)] bg-[#f8fafb] p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-sm font-bold text-[var(--ink)]">
               {mode === "create" ? "사진 등록" : "사진 수정"}
@@ -2829,91 +2915,19 @@ function ImageAttach({
 function Panel({
   title,
   hint,
-  layout = "stack",
   children,
 }: {
   title: string;
   hint?: string;
-  layout?: "stack" | "table";
   children: ReactNode;
 }) {
   return (
-    <section className="w-full min-w-0 border border-[var(--line)] bg-white p-4 sm:p-5 md:p-6">
+    <section className={styles.panel}>
       <div className="mb-5">
         <h2 className="font-display text-base font-bold sm:text-lg">{title}</h2>
         {hint && <p className="mt-1 text-sm text-[var(--muted)]">{hint}</p>}
       </div>
-      {layout === "table" ? (
-        <div className="overflow-hidden border border-[var(--line)]">{children}</div>
-      ) : (
-        <div className="grid gap-4">{children}</div>
-      )}
+      <div className="grid gap-4">{children}</div>
     </section>
-  );
-}
-
-function ListRow({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="grid gap-2 border-b border-[var(--line)] bg-white px-3 py-3 last:border-b-0 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-4 sm:px-4">
-      <p className="shrink-0 text-sm font-semibold text-[var(--ink)]">{label}</p>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full min-w-0 border border-[var(--line)] bg-[#f8fafb] px-3 py-2 text-sm outline-none focus:border-[var(--navy)] focus:bg-white"
-      />
-    </div>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <label className="block min-w-0 text-sm font-medium text-[var(--ink)]">
-      {label}
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 w-full min-w-0 border border-[var(--line)] px-3 py-2 outline-none focus:border-[var(--navy)]"
-      />
-    </label>
-  );
-}
-
-function TextArea({
-  label,
-  value,
-  onChange,
-  rows = 4,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  rows?: number;
-}) {
-  return (
-    <label className="block min-w-0 text-sm font-medium text-[var(--ink)]">
-      {label}
-      <textarea
-        rows={rows}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 w-full min-w-0 resize-y border border-[var(--line)] px-3 py-2 outline-none focus:border-[var(--navy)]"
-      />
-    </label>
   );
 }

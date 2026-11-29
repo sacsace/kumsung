@@ -14,15 +14,15 @@ npm run dev
 - Site: [http://localhost:3500](http://localhost:3500)
 - Admin: [http://localhost:3500/admin](http://localhost:3500/admin)
 
-Default admin password: `kumsung@2026` (change in admin **보안** menu or `.env.local`)
+관리자 로그인 전에 `.env.local`에 초기 비밀번호와 독립된 세션 서명 키를 설정하세요. 화면과 운영 기준은 [홍보용 웹사이트 관리자 표준](docs/admin-standard.md)을 참고하세요.
 
 ## Environment
 
 ```env
 NEXT_PUBLIC_SITE_URL=https://hksc.in
 NEXT_PUBLIC_MVS_URL=https://www.mvsystem.in
-ADMIN_PASSWORD=kumsung@2026
-ADMIN_SECRET=your-random-secret
+ADMIN_PASSWORD=replace-with-a-unique-password
+ADMIN_SECRET=replace-with-a-long-random-secret
 # Optional override for persistent storage (defaults to ./data locally,
 # or RAILWAY_VOLUME_MOUNT_PATH on Railway)
 # DATA_DIR=/data
@@ -39,7 +39,7 @@ ADMIN_SECRET=your-random-secret
 # MAIL_TO=admin@kumsungindia.com
 ```
 
-After changing the password in the admin UI, it is stored in `data/admin.json` (not committed to git).
+관리자 화면에서 비밀번호를 변경하면 `data/admin.json`에 저장된 해시가 초기 비밀번호 설정보다 우선합니다. 기존 설치에 이 파일이 있으면 저장된 비밀번호가 적용됩니다. `ADMIN_SECRET`을 변경하면 기존 세션이 종료됩니다.
 
 **Inquiry email:** open Admin → **메일 설정**, enable sending, enter Gmail + [App Password](https://myaccount.google.com/apppasswords), set recipient, then **테스트 메일 보내기**. Settings are saved in `data/mail.json` (gitignored / volume).
 

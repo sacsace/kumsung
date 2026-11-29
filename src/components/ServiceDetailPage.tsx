@@ -16,10 +16,6 @@ function ServiceDetailSections({ brand }: { brand: ServiceBrandItem }) {
   const current = active !== null ? brand.products[active] : null;
 
   useEffect(() => {
-    setActive(null);
-  }, [brand.id, brand.slug]);
-
-  useEffect(() => {
     if (active === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActive(null);
@@ -77,6 +73,7 @@ function ServiceDetailSections({ brand }: { brand: ServiceBrandItem }) {
   return (
     <SiteFrame>
         <PageIntro
+          diagram="plan"
           before={
             <a href="/services" className="text-sm text-[var(--muted)] hover:text-[var(--ink)]">
               ← {ui.back}
@@ -231,6 +228,14 @@ function ServiceDetailSections({ brand }: { brand: ServiceBrandItem }) {
   );
 }
 
+function LocalizedServiceDetail({ initialBrand }: { initialBrand: ServiceBrandItem }) {
+  const { content, locale } = useLanguage();
+  const brands = content.services?.brands || [];
+  const brand = brands.find((item) => item.id === initialBrand.id) ||
+    brands.find((item) => item.slug === initialBrand.slug) || initialBrand;
+  return <ServiceDetailSections key={`${locale}:${brand.id || brand.slug}`} brand={brand} />;
+}
+
 export function ServiceDetailPage({
   content,
   initialLocale,
@@ -242,7 +247,7 @@ export function ServiceDetailPage({
 }) {
   return (
     <LanguageProvider siteContent={content} initialLocale={initialLocale}>
-      <ServiceDetailSections brand={brand} />
+      <LocalizedServiceDetail initialBrand={brand} />
     </LanguageProvider>
   );
 }

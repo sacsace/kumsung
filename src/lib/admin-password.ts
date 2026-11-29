@@ -13,10 +13,6 @@ function storePath() {
   return adminFilePath();
 }
 
-function getEnvPassword() {
-  return process.env.ADMIN_PASSWORD || "kumsung@2026";
-}
-
 function hashPassword(password: string, salt: string) {
   return scryptSync(password, salt, 64).toString("hex");
 }
@@ -45,21 +41,6 @@ async function writeStore(password: string): Promise<void> {
   await fs.writeFile(storePath(), JSON.stringify(payload, null, 2), "utf-8");
 }
 
-async function alignStoreWithEnv(envPassword: string) {
-  const store = await readStore();
-  if (store) {
-    const hashed = hashPassword(envPassword, store.salt);
-    try {
-      const a = Buffer.from(hashed, "hex");
-      const b = Buffer.from(store.passwordHash, "hex");
-      if (a.length === b.length && timingSafeEqual(a, b)) return;
-    } catch {
-      // The stored hash is unreadable, so replace it below.
-    }
-  }
-  await writeStore(envPassword);
-}
-
 function passwordsMatch(password: string, expected: string) {
   const a = Buffer.from(password);
   const b = Buffer.from(expected);
@@ -74,12 +55,6 @@ function passwordsMatch(password: string, expected: string) {
 export async function verifyAdminPassword(password: string): Promise<boolean> {
   if (!password) return false;
 
-  const envPassword = process.env.ADMIN_PASSWORD;
-  if (envPassword) {
-    await alignStoreWithEnv(envPassword);
-    return passwordsMatch(password, envPassword);
-  }
-
   const store = await readStore();
   if (store) {
     const hashed = hashPassword(password, store.salt);
@@ -93,7 +68,8 @@ export async function verifyAdminPassword(password: string): Promise<boolean> {
     }
   }
 
-  return passwordsMatch(password, getEnvPassword());
+  const initialPassword = process.env.ADMIN_PASSWORD;
+  return Boolean(initialPassword && passwordsMatch(password, initialPassword));
 }
 
 export async function changeAdminPassword(
@@ -114,9 +90,4 @@ export async function changeAdminPassword(
 
   await writeStore(newPassword);
   return { ok: true };
-}
-
-/** @deprecated use verifyAdminPassword */
-export function getAdminPassword() {
-  return getEnvPassword();
 }

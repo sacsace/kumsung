@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { Locale, LocaleContent, SiteContent } from "@/lib/types";
 import { LOCALE_MANUAL_KEY } from "@/lib/locale-detect";
+import { resolveLocaleContent } from "@/lib/locale-content";
 import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, ui, type UiCopy } from "@/lib/ui";
 
 type LanguageContextValue = {
@@ -74,7 +75,7 @@ export function LanguageProvider({
     () => ({
       locale,
       setLocale,
-      content: siteContent[locale],
+      content: resolveLocaleContent(siteContent, locale),
       t: ui[locale],
     }),
     [locale, setLocale, siteContent],

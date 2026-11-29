@@ -1,130 +1,193 @@
 "use client";
 
-import type { SiteContent } from "@/lib/types";
-import { sortPerformances } from "@/lib/types";
+import { ArchitectureModel, type ArchitectureView } from "./ArchitectureModel";
+import Link from "next/link";
+import Image from "next/image";
+import { useRef, useState, type CSSProperties } from "react";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
-import { LetterMasthead } from "@/components/LetterMasthead";
 import { SiteFrame } from "@/components/SiteFrame";
 import { isSamplePerformance } from "@/lib/public-content";
-import { siteNav } from "@/lib/ui";
+import { sortPerformances, type SiteContent } from "@/lib/types";
+import styles from "./HomePage.module.css";
+
+const processViews: ArchitectureView[] = ["model", "plan", "elevation"];
+
+const copy = {
+  ko: {
+    title: ["건축과", "공간 설계."],
+    discipline: "건축 · 인테리어 · 외부 공간",
+    approach: "설계 접근",
+    links: "도시에서 둘러보기",
+    explore: "자세히 보기",
+    drawing: "도시 공간 개념도",
+    model: "설계 모형 보기",
+    instructions: "도시 속 지점을 선택해 설계와 작업을 둘러보세요.",
+    process: "설계 진행 과정",
+    steps: [
+      ["요구와 현장 파악", "공간의 용도, 대지 조건, 필요한 업무와 일정을 확인합니다."],
+      ["배치와 동선 검토", "공간의 관계와 이동 경로를 살펴보고 배치와 평면의 방향을 정합니다."],
+      ["재료와 도면 구체화", "합의한 범위에 따라 재료와 세부 마감, 필요한 도면을 정리합니다."],
+    ],
+    details: ["Kumsung의 설계 접근과 작업 방식을 소개합니다.", "건축, 인테리어, 외부 공간 설계 서비스를 살펴보세요.", "공간의 요구에서 출발한 프로젝트를 만나보세요.", "구상 중인 공간과 필요한 작업을 알려주세요."],
+  },
+  en: {
+    title: ["Architecture", "& spatial design."],
+    discipline: "Architecture · Interiors · External spaces",
+    approach: "Design approach",
+    links: "Explore the city",
+    explore: "Explore",
+    drawing: "Concept illustration of an urban block",
+    model: "Explore the design model",
+    instructions: "Select a point in the city to explore our work.",
+    process: "The design process",
+    steps: [
+      ["Understand the brief and site", "We review how the space will be used, site conditions, the work you need, and your timeline."],
+      ["Study layout and circulation", "We look at how spaces connect and how people move between them to develop the layout and floor plans."],
+      ["Develop materials and drawings", "We refine materials, finishes, and drawings according to the agreed scope."],
+    ],
+    details: ["Learn how Kumsung approaches design and works with clients.", "Explore our services across architecture, interiors and outdoor spaces.", "See projects shaped by the people and activities they serve.", "Tell us about the space you have in mind and what you need."],
+  },
+};
 
 function HomeSections() {
-  const { content, t } = useLanguage();
+  const { content, locale, t } = useLanguage();
+  const labels = copy[locale];
   const rows = sortPerformances(content.performances || [], true).filter(
-    (row) =>
-      (row.date?.trim() || row.detail?.trim() || row.client?.trim()) && !isSamplePerformance(row),
+    (row) => (row.detail?.trim() || row.date?.trim() || row.client?.trim()) && !isSamplePerformance(row),
   );
-  const note =
-    (content.greeting?.body || t.studioStatement)
-      .split(/\n+/)
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .slice(0, 2)
-      .join(" ") || t.studioStatement;
-  const hasTeam = Boolean(
-    content.team?.ceo?.name?.trim() || content.team?.members?.some((member) => member.name?.trim()),
-  );
-  const contents = siteNav(t, { includeTeam: hasTeam }).filter((item) => item.href !== "/");
+  const greeting = content.greeting?.body?.split(/\n+/).map((line) => line.trim()).filter(Boolean) ?? [];
+  const statement = greeting[1] || greeting[0] || t.studioStatement;
+  const [current, setCurrent] = useState(0);
+  const [drawingView, setDrawingView] = useState<ArchitectureView>("model");
+  const drawingPanel = useRef<HTMLDivElement>(null);
+  const destinations = [
+    { href: "/about", label: t.nav.about, x: 26, y: 57 },
+    { href: "/services", label: t.nav.services, x: 43, y: 46 },
+    { href: "/performance", label: t.nav.performance, x: 86, y: 30 },
+    { href: "/contact#inquiry", label: t.nav.clients, x: 70, y: 67 },
+  ];
+  const selected = destinations[current];
 
   return (
     <SiteFrame>
-      <LetterMasthead />
-      <section className="flex flex-wrap items-end justify-between gap-6 px-[var(--page-x)] pt-2 pb-8">
-        <div className="max-w-xl">
-          <p className="text-[0.72rem] tracking-[0.16em] text-[var(--signal)] uppercase">
-            Kumsung Engineering Private Limited
-          </p>
-          <p className="mt-3 text-[1.05rem] leading-relaxed">
-            {content.hero?.headline?.trim() || t.heroDiscipline}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <a href="/performance" className="btn btn-primary">
-            {t.viewProjects}
-          </a>
-          <a
-            href="/contact#inquiry"
-            className="inline-flex items-center border border-[var(--ink)] px-5 py-3 text-sm font-semibold hover:border-[var(--signal)] hover:text-[var(--signal)]"
-          >
-            {t.nav.clients}
-          </a>
-        </div>
-      </section>
-      <section className="grid gap-8 border-t border-[var(--ink)] px-[var(--page-x)] py-10 md:grid-cols-[auto_1.25fr_0.75fr] md:gap-10 md:py-14">
-        <p
-          className="spread-label"
-        >
-          [ Note ]
-        </p>
-        <div className="max-w-2xl">
-          <p className="font-display text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.35] tracking-[-0.03em]">
-            {note}
-          </p>
-        </div>
-        <ol className="border-t border-[var(--ink)]">
-          {contents.map((item, index) => (
-            <li key={item.href} className="border-b border-[var(--line)]">
-              <a href={item.href} className="grid grid-cols-[2.6rem_1fr] items-baseline gap-3 py-3 text-sm hover:text-[var(--signal)]">
-                <span className="font-display text-[1.15rem] leading-none text-[var(--signal)]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span>{item.label}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
-      {rows.length ? (
-        <section className="px-[var(--page-x)] pb-16">
-          <div className="grid items-end gap-4 border-t border-[var(--ink)] pt-6 sm:grid-cols-[auto_1fr]">
-            <p
-              className="spread-label"
-            >
-              [ Index ]
-            </p>
-            <p className="font-display text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.9] tracking-[-0.05em] text-[var(--signal)]">
-              {t.nav.performance}
-            </p>
+      <div className={styles.sheet}>
+        <section className={styles.cityExperience} aria-labelledby="architecture-title">
+          <div className={styles.cityStage}>
+            <div className={styles.cityOverlay}>
+              <div className={styles.cityTitle}>
+                <p className={styles.discipline}>{labels.discipline}</p>
+                <h1 id="architecture-title">{labels.title[0]}{" "}<span>{labels.title[1]}</span></h1>
+                <p className={styles.cityHeadline}>{content.hero?.headline?.trim() || t.heroDiscipline}</p>
+                <p className={styles.cityInstruction}>{labels.instructions}</p>
+              </div>
+              <div id="city-destination" className={styles.destinationDetails}>
+                <div aria-live="polite">
+                  <h2>{selected.label}</h2>
+                  <p>{labels.details[current]}</p>
+                </div>
+                <Link href={selected.href} aria-label={`${selected.label} · ${labels.explore}`}>
+                  {labels.explore} <span aria-hidden>↗</span>
+                </Link>
+              </div>
+            </div>
+            <div className={styles.cityArt}>
+              <Image src="/images/kumsung-city-study.webp" alt={labels.drawing} width={1536} height={1024} preload sizes="(min-width: 1280px) 1050px, (min-width: 768px) 80vw, 100vw" />
+              {destinations.map((destination, index) => (
+                <button
+                  className={styles.hotspot}
+                  key={destination.href}
+                  type="button"
+                  style={{ "--pin-x": `${destination.x}%`, "--pin-y": `${destination.y}%` } as CSSProperties}
+                  aria-label={destination.label}
+                  aria-controls="city-destination"
+                  aria-pressed={current === index}
+                  data-label-side={destination.x > 55 ? "left" : "right"}
+                  onClick={() => setCurrent(index)}
+                >
+                  {index + 1}
+                  <span className={styles.hotspotLabel} aria-hidden>{destination.label}</span>
+                </button>
+              ))}
+            </div>
+            <div className={styles.cityCaption}>
+              <span>{labels.drawing}</span>
+              <a href="#design-model">{labels.model} <span aria-hidden>↓</span></a>
+            </div>
           </div>
-          <div className="mt-4">
-            {rows.map((row, index) => (
-              <a
-                key={row.id || `${row.detail}-${index}`}
-                href="/performance"
-                className="grid gap-4 border-b border-[var(--line)] py-6 sm:grid-cols-[4.5rem_9rem_1fr] sm:items-center sm:gap-6"
-              >
-                <span className="font-display text-[clamp(2.4rem,4vw,3.4rem)] leading-none tracking-[-0.04em] text-[var(--signal)]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="sheet-grid relative block aspect-[4/3] overflow-hidden border border-[var(--line)]" aria-hidden>
-                  <span className="absolute top-0 left-0 h-8 w-8 bg-[var(--signal)]" />
-                  <span className="absolute right-2 bottom-1 font-display text-5xl leading-none text-[var(--ink)]/15">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </span>
-                <span>
-                  <span className="box-decoration-clone inline bg-[var(--signal)] px-1.5 py-0.5 font-display text-[1.15rem] leading-tight text-white">
-                    {row.detail}
-                  </span>
-                  {row.client ? <span className="mt-2 block text-sm text-[var(--muted)]">{row.client}</span> : null}
-                  {row.date ? <span className="mt-1 block text-sm text-[var(--muted)]">{row.date}</span> : null}
-                </span>
-              </a>
-            ))}
+          <div className={styles.cityPanel}>
+            <div className={styles.destinations} role="group" aria-label={labels.links}>
+              {destinations.map((destination, index) => (
+                <button key={destination.href} type="button" aria-controls="city-destination" aria-pressed={current === index} onClick={() => setCurrent(index)}>
+                  <span aria-hidden>{String(index + 1).padStart(2, "0")}</span> {destination.label}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
-      ) : null}
+
+        <section className={styles.approach} aria-labelledby="design-approach">
+          <div className={styles.approachCopy}>
+            <h2 id="design-approach">{labels.approach}</h2>
+            <p>{statement}</p>
+            {content.hero?.subheadline?.trim() && <p>{content.hero.subheadline}</p>}
+            <Link href="/about" className={styles.textLink}>{t.nav.about} <span aria-hidden>↗</span></Link>
+          </div>
+        </section>
+
+        <section className={styles.process} aria-labelledby="design-process">
+          <h2 id="design-process">{labels.process}</h2>
+          <ol>
+            {labels.steps.map(([title, description], index) => (
+              <li key={title}>
+                <h3>
+                  <button
+                    type="button"
+                    aria-controls="design-model"
+                    aria-pressed={drawingView === processViews[index]}
+                    onClick={() => {
+                      setDrawingView(processViews[index]);
+                      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                      drawingPanel.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "instant" : "smooth" });
+                    }}
+                  >
+                    <span aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                    {title}
+                  </button>
+                </h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ol>
+          <div id="design-model" className={styles.modelSection} ref={drawingPanel}>
+            <ArchitectureModel locale={locale} view={drawingView} onViewChange={setDrawingView} />
+          </div>
+          <Link href="/contact#inquiry" className={styles.textLink}>{t.nav.clients} <span aria-hidden>↗</span></Link>
+        </section>
+
+        {rows.length > 0 && (
+          <section className={styles.projects} aria-labelledby="selected-projects">
+            <div className={styles.projectsHeader}>
+              <h2 id="selected-projects">{t.nav.performance}</h2>
+              <Link href="/performance" className={styles.textLink}>{t.viewProjects} <span aria-hidden>↗</span></Link>
+            </div>
+            <ul>
+              {rows.slice(0, 3).map((row, index) => (
+                <li key={row.id || `${row.detail}-${index}`}>
+                  <span>{row.date}</span>
+                  <strong>{row.detail || row.client}</strong>
+                  {row.detail && row.client && <span>{row.client}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+      </div>
     </SiteFrame>
   );
 }
 
-export function HomePage({
-  content,
-  initialLocale,
-}: {
-  content: SiteContent;
-  initialLocale?: "ko" | "en";
-}) {
+export function HomePage({ content, initialLocale }: { content: SiteContent; initialLocale?: "ko" | "en" }) {
   return (
     <LanguageProvider siteContent={content} initialLocale={initialLocale}>
       <HomeSections />
