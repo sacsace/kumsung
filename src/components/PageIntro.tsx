@@ -13,7 +13,7 @@ export function PageIntro({ eyebrow, title, lead, before, diagram }: {
     <header className={styles.intro}>
       <div className={styles.introCopy}>
         {before && <div className={styles.introBefore}>{before}</div>}
-        {eyebrow && <p className={styles.kicker}>{eyebrow}</p>}
+        {eyebrow && eyebrow.trim().toLowerCase() !== title.trim().toLowerCase() && <p className={styles.kicker}>{eyebrow}</p>}
         <h1>{title}</h1>
         {lead && <p className={styles.introLead}>{lead}</p>}
       </div>

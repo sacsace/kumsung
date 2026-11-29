@@ -25,6 +25,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   async redirects() {
     return [{ source: "/clients", destination: "/contact", permanent: true }];
   },

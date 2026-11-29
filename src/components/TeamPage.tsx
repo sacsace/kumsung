@@ -45,6 +45,8 @@ function TeamSections() {
   const ceo = team?.ceo;
   const members = (team?.members || []).filter((m) => m.name?.trim());
   const hasCeo = Boolean(ceo?.name?.trim());
+  const ceoRole = ceo?.role?.trim();
+  const showCeoRole = ceoRole && !["대표", "director", "ceo"].includes(ceoRole.toLowerCase());
   const hasAnyone = hasCeo || members.length > 0;
 
   return (
@@ -74,8 +76,8 @@ function TeamSections() {
                   <h2 className="mt-2 font-display text-xl font-medium tracking-tight md:text-2xl">
                     {ceo.name}
                   </h2>
-                  {ceo.role ? (
-                    <p className="mt-2 text-sm font-normal text-[var(--navy)]">{ceo.role}</p>
+                  {showCeoRole ? (
+                    <p className="mt-2 text-sm font-normal text-[var(--navy)]">{ceoRole}</p>
                   ) : null}
                   {ceo.bio ? (
                     <p className="mt-4 max-w-2xl text-[0.95rem] font-normal leading-relaxed text-[var(--muted)] whitespace-pre-line text-justify">

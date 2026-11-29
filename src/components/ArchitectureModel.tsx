@@ -16,14 +16,14 @@ const volumes = [
 const labels = {
   ko: {
     title: "건축 모델 탐색", model: "입체도", plan: "평면도", elevation: "입면도",
-    hint: "드래그 또는 화살표 키로 회전", left: "왼쪽으로 회전", right: "오른쪽으로 회전",
+    hint: "모형을 드래그하거나 회전 버튼을 사용하세요.", left: "왼쪽으로 회전", right: "오른쪽으로 회전",
     note: "설계 개념도 · 축척 없음",
     zones: ["진입 및 작업실", "전시 공간", "중정"],
     descriptions: ["진입부와 작업 공간을 한쪽에 두어 방문 동선과 업무 동선을 나눕니다.", "중앙 전시 공간은 높은 층고로 개방감을 확보합니다.", "중정은 외부 공간을 건물 안으로 끌어들여 빛과 시야를 확보합니다."],
   },
   en: {
     title: "Explore the architectural model", model: "Model", plan: "Plan", elevation: "Elevation",
-    hint: "Drag or use arrow keys to rotate", left: "Rotate left", right: "Rotate right",
+    hint: "Drag the model or use the rotation buttons.", left: "Rotate left", right: "Rotate right",
     note: "Concept drawing · Not to scale",
     zones: ["Entry and studio", "Exhibition hall", "Courtyard"],
     descriptions: ["The entrance and studio sit at one end, separating visitor and working routes.", "A taller central hall opens up the exhibition space.", "An open courtyard brings daylight and views into the building."],

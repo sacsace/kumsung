@@ -14,9 +14,9 @@ const processViews: ArchitectureView[] = ["model", "plan", "elevation"];
 
 const copy = {
   ko: {
-    title: ["건축과", "공간 설계."],
+    title: ["건축과", "공간 설계"],
     discipline: "건축 · 인테리어 · 외부 공간",
-    approach: "설계 접근",
+    approach: "설계 방식",
     links: "도시에서 둘러보기",
     explore: "자세히 보기",
     drawing: "도시 공간 개념도",
@@ -28,11 +28,11 @@ const copy = {
       ["배치와 동선 검토", "공간의 관계와 이동 경로를 살펴보고 배치와 평면의 방향을 정합니다."],
       ["재료와 도면 구체화", "합의한 범위에 따라 재료와 세부 마감, 필요한 도면을 정리합니다."],
     ],
-    details: ["Kumsung의 설계 접근과 작업 방식을 소개합니다.", "건축, 인테리어, 외부 공간 설계 서비스를 살펴보세요.", "공간의 요구에서 출발한 프로젝트를 만나보세요.", "구상 중인 공간과 필요한 작업을 알려주세요."],
+    details: ["금성엔지니어링의 회사 개요와 설계 방식을 소개합니다.", "건축·실내·외부 공간의 설계 범위를 살펴보세요.", "프로젝트별 도면, 현장 사진, 수행 범위를 확인하세요.", "계획 중인 공간과 필요한 설계 업무를 알려 주세요."],
   },
   en: {
-    title: ["Architecture", "& spatial design."],
-    discipline: "Architecture · Interiors · External spaces",
+    title: ["Architecture", "& spatial design"],
+    discipline: "Architecture · Interiors · Outdoor spaces",
     approach: "Design approach",
     links: "Explore the city",
     explore: "Explore",
@@ -45,7 +45,7 @@ const copy = {
       ["Study layout and circulation", "We look at how spaces connect and how people move between them to develop the layout and floor plans."],
       ["Develop materials and drawings", "We refine materials, finishes, and drawings according to the agreed scope."],
     ],
-    details: ["Learn how Kumsung approaches design and works with clients.", "Explore our services across architecture, interiors and outdoor spaces.", "See projects shaped by the people and activities they serve.", "Tell us about the space you have in mind and what you need."],
+    details: ["Learn about Kumsung Engineering and how we design.", "Explore our work in architecture, interiors, and outdoor space design.", "Browse project drawings, site photos, and scopes of work.", "Tell us about the space you’re planning and the design work you need."],
   },
 };
 
@@ -56,14 +56,14 @@ function HomeSections() {
     (row) => (row.detail?.trim() || row.date?.trim() || row.client?.trim()) && !isSamplePerformance(row),
   );
   const greeting = content.greeting?.body?.split(/\n+/).map((line) => line.trim()).filter(Boolean) ?? [];
-  const statement = greeting[1] || greeting[0] || t.studioStatement;
+  const statement = content.hero?.subheadline?.trim() || greeting[1] || greeting[0] || t.studioStatement;
   const [current, setCurrent] = useState(0);
   const [drawingView, setDrawingView] = useState<ArchitectureView>("model");
   const drawingPanel = useRef<HTMLDivElement>(null);
   const destinations = [
     { href: "/about", label: t.nav.about, x: 26, y: 57 },
     { href: "/services", label: t.nav.services, x: 43, y: 46 },
-    { href: "/performance", label: t.nav.performance, x: 86, y: 30 },
+    { href: "/performance", label: t.nav.performance, x: 86, y: 40 },
     { href: "/contact#inquiry", label: t.nav.clients, x: 70, y: 67 },
   ];
   const selected = destinations[current];
@@ -129,7 +129,6 @@ function HomeSections() {
           <div className={styles.approachCopy}>
             <h2 id="design-approach">{labels.approach}</h2>
             <p>{statement}</p>
-            {content.hero?.subheadline?.trim() && <p>{content.hero.subheadline}</p>}
             <Link href="/about" className={styles.textLink}>{t.nav.about} <span aria-hidden>↗</span></Link>
           </div>
         </section>

@@ -7,10 +7,16 @@
 .cityExperience, .approach, .projects, .modelSection { border: 1px solid var(--line); background: #fff; }
 .cityStage { position: relative; display: grid; }
 .cityOverlay {
-  position: absolute;
+  position: relative;
+  display: flex;
+  grid-area: 1 / 1;
+  justify-self: start;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
   z-index: 1;
-  top: clamp(1rem, 4.2vw, 4rem);
-  left: clamp(1rem, 3.8vw, 3.75rem);
+  margin-block: clamp(1rem, 4.2vw, 4rem) 1rem;
+  margin-inline-start: clamp(1rem, 3.8vw, 3.75rem);
   max-width: min(32%, 32rem);
 }
 .discipline {
@@ -32,6 +38,8 @@
 .cityInstruction { margin-top: 0.4rem; color: var(--signal); font-size: 0.875rem; font-weight: 600; }
 .cityArt {
   position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
   justify-self: end;
   width: min(82%, 67rem);
 }
@@ -74,6 +82,7 @@
 .hotspot:hover, .hotspot:focus-visible { z-index: 4; }
 .hotspot:is([aria-pressed="true"], :hover, :focus-visible) .hotspotLabel { display: block; }
 .cityCaption {
+  grid-row: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -113,7 +122,6 @@
   padding: clamp(0.85rem, 2.2vw, 1.65rem);
 }
 .cityOverlay .destinationDetails {
-  margin-top: clamp(0.85rem, 2vw, 1.5rem);
   padding: 0.8rem;
   border: 1px solid var(--line);
   background: #ffffffed;

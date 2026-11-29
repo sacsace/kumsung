@@ -45,10 +45,10 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
     },
     about: {
       title: `회사 소개 | ${SITE_NAME}`,
-      description: "대표 인사말, 회사 개요, 연혁 및 인증 안내. Kumsung Engineering Private Limited 회사 소개.",
+      description: "금성엔지니어링의 대표 인사말, 회사 개요, 설계 원칙과 인증 서류를 확인하세요.",
       keywords: ["회사 소개", "대표 인사말", "연혁", "인증", "Kumsung Engineering Private Limited"],
       ogTitle: `회사 소개 | ${SITE_NAME}`,
-      ogDescription: "대표 인사말과 회사 개요, 연혁을 확인하세요.",
+      ogDescription: "회사 개요와 설계 원칙을 확인하세요.",
     },
     services: {
       title: `서비스 | ${SITE_NAME}`,
@@ -110,10 +110,10 @@ const seo: Record<Locale, Record<SeoPage, SeoCopy>> = {
     },
     about: {
       title: `About Us | ${SITE_NAME}`,
-      description: "CEO message, company overview, history, and certifications of Kumsung Engineering Private Limited.",
+      description: "Learn about Kumsung Engineering’s company profile, design principles, and certifications.",
       keywords: ["about", "CEO message", "company history", "certification", "Kumsung Engineering Private Limited"],
       ogTitle: `About Us | ${SITE_NAME}`,
-      ogDescription: "Learn about our CEO message, company overview, and history.",
+      ogDescription: "Read a message from our director and learn about our design principles.",
     },
     services: {
       title: `Services | ${SITE_NAME}`,
