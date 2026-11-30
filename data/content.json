@@ -66,68 +66,68 @@
       "items": [
         {
           "id": "c-1",
-          "name": "주택",
+          "name": "고객사 1",
           "logo": ""
         },
         {
           "id": "c-2",
-          "name": "문화",
-          "logo": ""
+          "name": "고객사 2",
+          "logo": "/uploads/1795993941021-fabb2c2e.png"
         },
         {
           "id": "c-3",
-          "name": "업무",
-          "logo": ""
+          "name": "고객사 3",
+          "logo": "/uploads/1795993949740-d78af849.png"
         },
         {
           "id": "brochure-client-posco",
           "name": "포스코",
-          "logo": "/images/clients/posco.jpg"
+          "logo": "/images/clients/posco-transparent.png"
         },
         {
           "id": "brochure-client-hyundai-mobis",
           "name": "현대모비스",
-          "logo": "/images/clients/hyundai-mobis.jpg"
+          "logo": "/images/clients/hyundai-mobis-transparent.png"
         },
         {
           "id": "brochure-client-hyundai-engineering",
           "name": "현대엔지니어링",
-          "logo": "/images/clients/hyundai-engineering.jpg"
+          "logo": "/images/clients/hyundai-engineering-transparent.png"
         },
         {
           "id": "brochure-client-sl-lumax",
           "name": "SL 루막스",
-          "logo": "/images/clients/sl-lumax.jpg"
+          "logo": "/images/clients/sl-lumax-transparent.png"
         },
         {
           "id": "brochure-client-mhe",
           "name": "만도헬라 일렉트로닉스",
-          "logo": "/images/clients/mhe.jpg"
+          "logo": "/images/clients/mhe-transparent.png"
         },
         {
           "id": "brochure-client-shinsung-cnt",
           "name": "신성 C&T",
-          "logo": "/images/clients/shinsung-cnt.jpg"
+          "logo": "/images/clients/shinsung-cnt-transparent.png"
         },
         {
           "id": "brochure-client-pos-hyundai",
           "name": "POS-현대",
-          "logo": "/images/clients/pos-hyundai.jpg"
+          "logo": "/images/clients/pos-hyundai-transparent.png"
         },
         {
           "id": "brochure-client-lg-chem",
           "name": "LG화학",
-          "logo": "/images/clients/lg-chem.jpg"
+          "logo": "/images/clients/lg-chem-transparent.png"
         },
         {
           "id": "brochure-client-seoyon-e-hwa",
           "name": "서연이화",
-          "logo": "/images/clients/seoyon-e-hwa.png"
+          "logo": "/images/clients/seoyon-e-hwa-transparent.png"
         },
         {
           "id": "brochure-client-hyundai-glovis",
           "name": "현대글로비스",
-          "logo": "/images/clients/hyundai-glovis.jpg"
+          "logo": "/images/clients/hyundai-glovis-transparent.png"
         }
       ]
     },
@@ -331,52 +331,52 @@
         {
           "id": "brochure-client-posco",
           "name": "POSCO",
-          "logo": "/images/clients/posco.jpg"
+          "logo": "/images/clients/posco-transparent.png"
         },
         {
           "id": "brochure-client-hyundai-mobis",
           "name": "Hyundai Mobis",
-          "logo": "/images/clients/hyundai-mobis.jpg"
+          "logo": "/images/clients/hyundai-mobis-transparent.png"
         },
         {
           "id": "brochure-client-hyundai-engineering",
           "name": "Hyundai Engineering",
-          "logo": "/images/clients/hyundai-engineering.jpg"
+          "logo": "/images/clients/hyundai-engineering-transparent.png"
         },
         {
           "id": "brochure-client-sl-lumax",
           "name": "SL Lumax",
-          "logo": "/images/clients/sl-lumax.jpg"
+          "logo": "/images/clients/sl-lumax-transparent.png"
         },
         {
           "id": "brochure-client-mhe",
           "name": "Mando Hella Electronics",
-          "logo": "/images/clients/mhe.jpg"
+          "logo": "/images/clients/mhe-transparent.png"
         },
         {
           "id": "brochure-client-shinsung-cnt",
           "name": "Shinsung C&T",
-          "logo": "/images/clients/shinsung-cnt.jpg"
+          "logo": "/images/clients/shinsung-cnt-transparent.png"
         },
         {
           "id": "brochure-client-pos-hyundai",
           "name": "POS-Hyundai",
-          "logo": "/images/clients/pos-hyundai.jpg"
+          "logo": "/images/clients/pos-hyundai-transparent.png"
         },
         {
           "id": "brochure-client-lg-chem",
           "name": "LG Chem",
-          "logo": "/images/clients/lg-chem.jpg"
+          "logo": "/images/clients/lg-chem-transparent.png"
         },
         {
           "id": "brochure-client-seoyon-e-hwa",
           "name": "Seoyon E-Hwa",
-          "logo": "/images/clients/seoyon-e-hwa.png"
+          "logo": "/images/clients/seoyon-e-hwa-transparent.png"
         },
         {
           "id": "brochure-client-hyundai-glovis",
           "name": "Hyundai Glovis",
-          "logo": "/images/clients/hyundai-glovis.jpg"
+          "logo": "/images/clients/hyundai-glovis-transparent.png"
         }
       ]
     },
