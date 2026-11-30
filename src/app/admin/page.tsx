@@ -20,6 +20,9 @@ import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { HeroSlidesEditor } from "@/components/admin/HeroSlidesEditor";
 import { EditorColumns, EditorSection, Field, TextArea } from "@/components/admin/EditorLayout";
 import { ServicesEditor } from "@/components/admin/ServicesEditor";
+import { CertificatePreview } from "@/components/CertificatePreview";
+import { CertificateCover } from "@/components/CertificateCover";
+import { certificateSource, isCertificatePdf } from "@/lib/certificates";
 import {
   adminMenu,
   adminMenuGroups,
@@ -700,6 +703,7 @@ export default function AdminPage() {
 
                   <CertificatesEditor
                     ui={t}
+                    locale={editLocale}
                     items={localeContent.certificates || []}
                     onChange={(certificates) =>
                       updateLocale({ ...localeContent, certificates })
@@ -2238,10 +2242,12 @@ function emptyCertificateItem(): CertificateItem {
 
 function CertificatesEditor({
   ui,
+  locale,
   items,
   onChange,
 }: {
   ui: AdminUi;
+  locale: Locale;
   items: CertificateItem[];
   onChange: (items: CertificateItem[]) => void;
 }) {
@@ -2251,6 +2257,9 @@ function CertificatesEditor({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+  const [preview, setPreview] = useState<CertificateItem | null>(null);
+  const ko = locale === "ko";
+  const fileLabel = ko ? "인증 파일" : "Certificate file";
 
   function openCreate() {
     setMode("create");
@@ -2303,20 +2312,27 @@ function CertificatesEditor({
     else if (editingIndex === next) setEditingIndex(index);
   }
 
-  async function uploadImage(file: File) {
+  async function uploadCertificate(file: File) {
     setUploadError("");
-    setUploading(true);
-    const body = new FormData();
-    body.append("file", file);
-    const res = await fetch("/api/upload", { method: "POST", body });
-    setUploading(false);
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setUploadError(data.error || "업로드 실패");
+    if (!/\.(?:pdf|jpe?g|png|webp|gif)$/i.test(file.name)) {
+      setUploadError(ko ? "PDF 또는 이미지 파일을 선택해 주세요." : "Select a PDF or image file.");
       return;
     }
-    const data = (await res.json()) as { url: string };
-    setDraft((prev) => ({ ...prev, image: data.url }));
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || (ko ? "파일을 업로드하지 못했습니다." : "File upload failed."));
+      }
+      setDraft((prev) => ({ ...prev, image: data.url }));
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : (ko ? "업로드 실패" : "Upload failed"));
+    } finally {
+      setUploading(false);
+    }
   }
 
   return (
@@ -2341,7 +2357,7 @@ function CertificatesEditor({
             <thead>
               <tr className="border-b border-[var(--line)] bg-[#f5f7f9] text-left text-xs font-semibold text-[var(--muted)]">
                 <th className="w-12 px-3 py-2.5 text-center">No</th>
-                <th className="w-20 px-3 py-2.5">{ui.image}</th>
+                <th className="w-20 px-3 py-2.5">{fileLabel}</th>
                 <th className="px-3 py-2.5">{ui.title}</th>
                 <th className="w-40 px-3 py-2.5 text-right">{ui.manage}</th>
               </tr>
@@ -2363,7 +2379,9 @@ function CertificatesEditor({
                     <td className="px-3 py-2.5 text-center text-[var(--muted)]">{index + 1}</td>
                     <td className="px-3 py-2.5">
                       <div className="h-12 w-16 overflow-hidden border border-[var(--line)] bg-[#f8fafb]">
-                        {item.image ? (
+                        {isCertificatePdf(item.image) ? (
+                          <CertificateCover src={item.image} className="h-full w-full" />
+                        ) : item.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={item.image} alt="" className="h-full w-full object-contain" />
                         ) : (
@@ -2416,6 +2434,7 @@ function CertificatesEditor({
               <button
                 type="button"
                 onClick={cancelForm}
+                disabled={uploading}
                 className="text-sm text-[var(--muted)] hover:underline"
               >
                 {ui.backToList}
@@ -2424,13 +2443,14 @@ function CertificatesEditor({
 
             <div className="grid gap-4 md:grid-cols-[200px_1fr]">
               <ImageAttach
-                label={ui.image}
-                hint={ui.photoHint}
+                label={fileLabel}
+                hint="PDF, JPG, PNG, WEBP, GIF"
                 value={draft.image}
                 uploading={uploading}
+                allowPdf
                 fit="contain"
                 aspect="wide"
-                onFile={(file) => void uploadImage(file)}
+                onFile={(file) => void uploadCertificate(file)}
                 onClear={() => setDraft((prev) => ({ ...prev, image: "" }))}
               />
 
@@ -2441,11 +2461,16 @@ function CertificatesEditor({
                   onChange={(v) => setDraft((prev) => ({ ...prev, title: v }))}
                 />
                 <Field
-                  label={ui.imageUrl}
+                  label={ko ? "파일 URL" : "File URL"}
                   value={draft.image}
                   onChange={(v) => setDraft((prev) => ({ ...prev, image: v }))}
                 />
                 {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
+                {certificateSource(draft.image) && (
+                  <button type="button" className="w-fit text-sm underline underline-offset-4" onClick={() => setPreview(draft)}>
+                    {ui.preview}
+                  </button>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   {mode === "edit" && editingIndex !== null ? (
                     <button type="button" onClick={() => setPendingDelete(editingIndex)} className="text-sm text-red-600 hover:underline">
@@ -2455,12 +2480,13 @@ function CertificatesEditor({
                     <span />
                   )}
                   <div className="flex flex-wrap justify-end gap-2">
-                    <button type="button" onClick={cancelForm} className="btn border border-[var(--line)] bg-white text-sm">
+                    <button type="button" onClick={cancelForm} disabled={uploading} className="btn border border-[var(--line)] bg-white text-sm">
                       {ui.backToList}
                     </button>
                     <button
                       type="button"
                       onClick={saveForm}
+                      disabled={uploading}
                       className="border border-[var(--navy)] bg-white px-4 py-2 text-sm text-[var(--navy)] hover:bg-[#f5f7f9]"
                     >
                       {mode === "create" ? ui.applyAdd : ui.applyEdit}
@@ -2473,6 +2499,7 @@ function CertificatesEditor({
         )}
       </Panel>
 
+      {preview && <CertificatePreview src={preview.image} title={preview.title || fileLabel} locale={locale} onClose={() => setPreview(null)} />}
       {pendingDelete !== null && (
         <ConfirmDialog
           title={ui.confirmTitle}
@@ -2804,6 +2831,7 @@ function ImageAttach({
   hint,
   value,
   uploading,
+  allowPdf = false,
   fit = "cover",
   aspect = "square",
   onFile,
@@ -2813,6 +2841,7 @@ function ImageAttach({
   hint?: string;
   value: string;
   uploading?: boolean;
+  allowPdf?: boolean;
   fit?: "cover" | "contain";
   aspect?: "square" | "wide";
   onFile: (file: File) => void;
@@ -2846,7 +2875,9 @@ function ImageAttach({
           }`}
           aria-label={value ? `${label} 변경` : `${label} 첨부`}
         >
-          {value ? (
+          {allowPdf && isCertificatePdf(value) ? (
+            <CertificateCover src={value} className="h-full w-full" />
+          ) : value ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={value}
@@ -2858,7 +2889,7 @@ function ImageAttach({
               <span className="text-lg leading-none text-[var(--navy)]" aria-hidden>
                 +
               </span>
-              <span className="text-[11px] font-medium">사진 첨부</span>
+              <span className="text-[11px] font-medium">{allowPdf ? "파일 첨부" : "사진 첨부"}</span>
             </span>
           )}
           {uploading ? (
@@ -2875,7 +2906,7 @@ function ImageAttach({
             disabled={uploading}
             className="btn btn-primary w-full max-w-[14rem] text-sm disabled:opacity-60"
           >
-            {uploading ? "업로드 중…" : value ? "사진 변경" : "사진 선택"}
+            {uploading ? "업로드 중…" : allowPdf ? (value ? "파일 변경" : "파일 선택") : value ? "사진 변경" : "사진 선택"}
           </button>
           {value && onClear ? (
             <button
@@ -2884,7 +2915,7 @@ function ImageAttach({
               disabled={uploading}
               className="w-full max-w-[14rem] border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--muted)] hover:text-red-600 disabled:opacity-60"
             >
-              사진 삭제
+              {allowPdf ? "파일 삭제" : "사진 삭제"}
             </button>
           ) : null}
           <p className="text-xs text-[var(--muted)]">미리보기 영역을 눌러도 파일을 선택할 수 있습니다.</p>
@@ -2894,7 +2925,7 @@ function ImageAttach({
       <input
         ref={inputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept={allowPdf ? ".pdf,application/pdf,image/png,image/jpeg,image/webp,image/gif" : "image/png,image/jpeg,image/webp,image/gif"}
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {

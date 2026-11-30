@@ -6,10 +6,13 @@ import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
 import { SiteFrame } from "@/components/SiteFrame";
 import { ClientList } from "@/components/ClientList";
+import { CertificatePreview } from "@/components/CertificatePreview";
+import { CertificateCover } from "@/components/CertificateCover";
 import { SafeSearchInput } from "@/components/SafeSearchInput";
 import { ViewModeToggle } from "@/components/ViewModeToggle";
 import { visibleCompanyValue } from "@/lib/public-content";
-import type { SiteContent } from "@/lib/types";
+import { certificateSource, isCertificatePdf } from "@/lib/certificates";
+import type { CertificateItem, SiteContent } from "@/lib/types";
 
 type CertViewMode = "card" | "list";
 
@@ -39,6 +42,7 @@ function AboutSections() {
   const body = paragraphs.slice(1);
   const [certQuery, setCertQuery] = useState("");
   const [certView, setCertView] = useState<CertViewMode>("card");
+  const [certificatePreview, setCertificatePreview] = useState<CertificateItem | null>(null);
   const allCerts = certificates || [];
 
   const certSearch = certQuery.trim().toLowerCase();
@@ -212,29 +216,20 @@ function AboutSections() {
 
               {filteredCerts.length === 0 ? (
                 <p className="mt-8 text-[var(--muted)]">{t.certNoResults}</p>
-              ) : certView === "list" ? (
-                <div className="mt-8 divide-y divide-[var(--line)] border border-[var(--line)] bg-white">
-                  {filteredCerts.map((cert) => (
-                    <div
-                      key={cert.title}
-                      className="flex items-center gap-4 px-3 py-3 sm:gap-5 sm:px-4"
-                    >
-                      <p className="min-w-0 flex-1 text-sm font-medium text-[var(--ink)] sm:text-base">
-                        {cert.title}
-                      </p>
-                    </div>
-                  ))}
-                </div>
               ) : (
-                <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
-                  {filteredCerts.map((cert) => (
-                    <article key={cert.title} className="border border-[var(--line)] bg-white p-3">
-                      <p className="text-sm font-medium text-[var(--muted)]">
-                        {cert.title}
-                      </p>
-                    </article>
+                <ul className={certView === "list" ? "mt-8 grid gap-px border border-[var(--line)] bg-[var(--line)]" : "mt-8 grid gap-4 sm:grid-cols-2 lg:max-w-3xl"}>
+                  {filteredCerts.map((cert, index) => (
+                    <li key={`${cert.title}-${index}`} className={certView === "list" ? "bg-white" : "border border-[var(--line)] bg-white"}>
+                      {certificateSource(cert.image) ? (
+                        <button type="button" aria-haspopup="dialog" onClick={() => setCertificatePreview(cert)} className={`flex min-h-12 w-full gap-3 px-4 py-3 text-left text-sm font-medium hover:underline underline-offset-4 ${certView === "list" ? "items-center" : "flex-wrap items-baseline"}`}>
+                          <CertificateCover src={cert.image} className={certView === "list" ? "h-12 w-16 shrink-0" : "aspect-[4/3] w-full"} />
+                          <span className="min-w-0 flex-1 break-words">{cert.title}</span>
+                          <span className="shrink-0 text-xs text-[var(--muted)]">{isCertificatePdf(cert.image) ? "PDF" : (locale === "ko" ? "미리보기" : "Preview")}</span>
+                        </button>
+                      ) : <p className="px-4 py-3 text-sm">{cert.title}</p>}
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </div>
           </section>
@@ -245,6 +240,9 @@ function AboutSections() {
             <ClientList showEmpty />
           </div>
         </section>
+        {certificatePreview && (
+          <CertificatePreview src={certificatePreview.image} title={certificatePreview.title} locale={locale} onClose={() => setCertificatePreview(null)} />
+        )}
     </SiteFrame>
   );
 }
