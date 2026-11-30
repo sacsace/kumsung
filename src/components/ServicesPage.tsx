@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
 import { SiteFrame } from "@/components/SiteFrame";
@@ -22,7 +21,7 @@ function ServicesSections() {
 
   return (
     <SiteFrame>
-        <PageIntro diagram="plan" eyebrow={copy.label} title={copy.title} lead={copy.lead} />
+        <PageIntro eyebrow={copy.label} title={copy.title} lead={copy.lead} />
 
         <section className="section bg-white">
           <div className="container">
@@ -31,13 +30,9 @@ function ServicesSections() {
             <p className="section-lead">{copy.offeringsLead}</p>
 
             <div className="mt-8 grid gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
-              {copy.offerings.map((item, index) => (
+              {copy.offerings.map((item) => (
                 <div key={item.id} className="relative overflow-hidden bg-white p-5 md:p-6">
-                  <span className="absolute top-0 right-0 h-10 w-10 bg-[var(--signal)]" aria-hidden />
-                  <p className="font-display text-4xl leading-none tracking-[-0.04em] text-[var(--signal)]">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-4 inline bg-[var(--ink)] px-1.5 py-0.5 text-[0.95rem] font-semibold tracking-wide text-white">
+                  <h3 className="text-xl font-semibold">
                     {item.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">
@@ -52,6 +47,19 @@ function ServicesSections() {
           </div>
         </section>
 
+        <section className="section" aria-labelledby="delivery-process">
+          <div className="container">
+            <h2 id="delivery-process" className="section-title">{locale === "ko" ? "프로젝트 진행 절차" : "Project delivery process"}</h2>
+            <p className="section-lead">{locale === "ko" ? "각 단계의 결과를 발주처와 검토하고 승인을 받은 뒤 다음 단계로 넘어갑니다." : "We review each stage with the client and move forward after approval."}</p>
+            <ol className="mt-6 grid list-decimal gap-x-10 gap-y-4 pl-6 sm:grid-cols-2">
+              {(locale === "ko"
+                ? ["계획 설계 및 마스터플랜", "설계 구체화 및 기계·전기 설계", "입찰 도면 및 물량내역서 작성", "시공 도면 작성 및 시공 검토"]
+                : ["Schematic design and master planning", "Design development and mechanical and electrical design", "Tender drawings and bill of quantities", "Construction drawings and construction review"]
+              ).map((step) => <li key={step} className="border-t border-[var(--line)] py-3">{step}</li>)}
+            </ol>
+          </div>
+        </section>
+
         {showCatalog ? (
         <section className="section bg-[#f5f7f9]">
           <div className="container">
@@ -61,24 +69,12 @@ function ServicesSections() {
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {copy.brands.map((brand) => {
-                const cover = brand.products[0]?.image;
                 return (
                   <a
                     key={brand.id || brand.slug}
                     href={`/services/${brand.slug}`}
                     className="group flex flex-col overflow-hidden border border-[var(--line)] bg-white transition-colors hover:border-[var(--steel)]"
                   >
-                    <div className="relative aspect-[4/3] bg-[#eef1f4]">
-                      {cover ? (
-                        <Image
-                          src={cover}
-                          alt={brand.brand}
-                          fill
-                          className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        />
-                      ) : null}
-                    </div>
                     <div className="flex flex-1 flex-col p-4 md:p-5">
                       <h3 className="text-[0.98rem] font-semibold tracking-wide text-[var(--ink)]">
                         {brand.brand}

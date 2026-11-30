@@ -32,7 +32,6 @@ function GallerySections() {
 
         <section className="border-b border-[var(--line)] bg-white py-5">
           <div className="container">
-            <p className="mb-4 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{t.galleryGuide}</p>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <p className="text-sm text-[var(--muted)]">
                 {query.trim()
@@ -78,8 +77,6 @@ function GallerySections() {
         ) : (
           <GallerySection
             items={items}
-            closeLabel={t.galleryClose}
-            showIntro={false}
             viewMode={viewMode}
           />
         )}

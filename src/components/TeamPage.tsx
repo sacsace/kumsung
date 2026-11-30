@@ -5,36 +5,31 @@ import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
 import { SiteFrame } from "@/components/SiteFrame";
 import { OpenApplicationCta } from "@/components/OpenApplicationCta";
-import type { SiteContent, TeamMember } from "@/lib/types";
+import type { SiteContent } from "@/lib/types";
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-}
+const portraitFraming: Record<string, string> = {
+  "/images/team/balraj.jpg": "translateY(-1%) scale(1.05)",
+  "/images/team/sathish.jpg": "scale(1.58)",
+  "/images/team/andrew.jpg": "translateY(-9%) scale(1.13)",
+  "/images/team/vijay.jpg": "translateY(-4.5%) scale(1.05)",
+  "/images/team/vallarasu.jpg": "translateY(-3%) scale(1.06)",
+};
 
-function MemberPhoto({ member, className }: { member: TeamMember; className?: string }) {
-  if (member.photo) {
-    return (
-      <div className={`relative overflow-hidden rounded-md bg-[var(--bg)] ${className ?? ""}`}>
-        <Image
-          src={member.photo}
-          alt={member.name}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 40vw, 180px"
-        />
-      </div>
-    );
-  }
-
+function TeamPortrait({ photo }: { photo?: string }) {
+  if (!photo?.trim()) return null;
   return (
-    <div
-      className={`flex items-center justify-center rounded-md bg-[var(--navy-deep)] font-display text-xl font-semibold tracking-wide text-white/90 ${className ?? ""}`}
-      aria-hidden
-    >
-      {initials(member.name)}
+    <div className="relative mb-4 aspect-[3/4] w-full max-w-40 overflow-hidden rounded-xl bg-[#f2f1ed]">
+      <Image
+        src={photo}
+        alt=""
+        fill
+        unoptimized
+        className="origin-top object-cover"
+        style={{
+          filter: "grayscale(1) url(#team-photo-sharpen) contrast(1.055)",
+          transform: portraitFraming[photo],
+        }}
+      />
     </div>
   );
 }
@@ -51,6 +46,13 @@ function TeamSections() {
 
   return (
     <SiteFrame>
+        <svg className="pointer-events-none absolute size-0" aria-hidden="true">
+          <defs>
+            <filter id="team-photo-sharpen" colorInterpolationFilters="sRGB">
+              <feConvolveMatrix order="3" kernelMatrix="0 -.1 0 -.1 1.4 -.1 0 -.1 0" edgeMode="duplicate" preserveAlpha="true" />
+            </filter>
+          </defs>
+        </svg>
         <PageIntro
           eyebrow={t.teamLabel}
           title={team?.title || t.teamTitle}
@@ -65,11 +67,8 @@ function TeamSections() {
             ) : null}
 
             {hasCeo && ceo ? (
-              <article className="grid gap-6 border-b border-[var(--line)] pb-14 md:grid-cols-[168px_1fr] md:items-start lg:grid-cols-[168px_1fr]">
-                <MemberPhoto
-                  member={ceo}
-                  className="aspect-[4/5] w-full max-w-[168px]"
-                />
+              <article className="border-b border-[var(--line)] pb-10">
+                <TeamPortrait photo={ceo.photo} />
                 <div>
                   <p className="text-xs font-medium tracking-[0.12em] text-[var(--steel)]">
                     {t.teamCeoLabel}
@@ -97,11 +96,11 @@ function TeamSections() {
                   </h2>
                 ) : null}
                 <div
-                  className={`grid gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${hasCeo ? "mt-6" : ""}`}
+                  className={`grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 ${hasCeo ? "mt-6" : ""}`}
                 >
                   {members.map((member, index) => (
-                    <article key={`${member.name}-${index}`} className="max-w-[168px] space-y-3">
-                      <MemberPhoto member={member} className="aspect-[4/5] w-full" />
+                    <article key={`${member.name}-${index}`} className="border-t border-[var(--line)] pt-4">
+                      <TeamPortrait photo={member.photo} />
                       <div>
                         <h3 className="font-display text-base font-medium tracking-tight">
                           {member.name}

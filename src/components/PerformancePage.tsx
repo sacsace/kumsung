@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
@@ -44,7 +44,10 @@ function SortMark({ active, dir }: { active: boolean; dir: SortDir }) {
 }
 
 function PerformanceSections() {
-  const { content, t } = useLanguage();
+  const { content, locale, t } = useLanguage();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<PerformanceItem | null>(null);
+  const detailsLabel = locale === "ko" ? "프로젝트 상세" : "Project details";
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"card" | "list">("card");
   const [sortKey, setSortKey] = useState<SortKey>("date");
@@ -54,17 +57,32 @@ function PerformanceSections() {
     () =>
       (content.performances || []).filter(
         (row) =>
-          (row.date?.trim() || row.detail?.trim() || row.client?.trim() || row.scope?.trim() || row.image?.trim()) && !isSamplePerformance(row),
+          (row.date?.trim() || row.detail?.trim() || row.client?.trim() || row.scope?.trim() || row.notes?.trim()) && !isSamplePerformance(row),
       ),
     [content.performances],
   );
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (selected && dialog && !dialog.open) dialog.showModal();
+  }, [selected]);
+
+  useEffect(() => {
+    function openLinkedProject() {
+      const project = allRows.find(({ id }) => id && window.location.hash === `#project-${encodeURIComponent(id)}`);
+      if (project) setSelected(project);
+    }
+    openLinkedProject();
+    window.addEventListener("hashchange", openLinkedProject);
+    return () => window.removeEventListener("hashchange", openLinkedProject);
+  }, [allRows]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = !q
       ? allRows
       : allRows.filter((row) => {
-          const haystack = `${row.date} ${row.detail} ${row.client} ${row.scope || ""}`.toLowerCase();
+          const haystack = `${row.date} ${row.detail} ${row.client} ${row.scope || ""} ${row.notes || ""}`.toLowerCase();
           return haystack.includes(q);
         });
     return sortRows(filtered, sortKey, sortDir);
@@ -89,7 +107,6 @@ function PerformanceSections() {
   return (
     <SiteFrame>
         <PageIntro
-          diagram="elevation"
           eyebrow={t.performanceLabel}
           title={t.performanceTitle}
           lead={t.performanceLead}
@@ -145,15 +162,16 @@ function PerformanceSections() {
                 {rows.map((row, i) => (
                   <article
                     key={row.id || `${row.date}-${row.client}-${i}`}
-                    className={`min-w-0 overflow-hidden border border-[var(--line)] bg-white ${view === "list" && row.image ? "sm:grid sm:grid-cols-[12rem_minmax(0,1fr)]" : ""}`}
+                    id={row.id ? `project-${row.id}` : undefined}
+                    className={`group relative min-w-0 border-t border-[var(--line)] bg-white ${view === "list" && row.image ? "sm:grid sm:grid-cols-[12rem_minmax(0,1fr)]" : ""}`}
                   >
                     {row.image?.trim() && (
-                      <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--line)] bg-[var(--bg)]">
-                        <Image src={row.image} alt={row.detail || ""} fill unoptimized className="object-contain" />
+                      <div className="relative aspect-[16/10] overflow-hidden bg-[#f6f6f4]">
+                        <Image src={row.image} alt={row.detail || row.client} fill unoptimized className="object-cover" />
                       </div>
                     )}
                     <div className="p-4 sm:p-5">
-                      <h2 className="font-display text-[clamp(1.1rem,2vw,1.5rem)] leading-tight font-semibold break-words">
+                      <h2 className="font-display text-base leading-snug font-semibold break-words">
                         {row.detail || row.client || t.performanceTitle}
                       </h2>
                       {(row.date || (row.detail && row.client)) && (
@@ -161,12 +179,15 @@ function PerformanceSections() {
                           {[row.detail && row.client, row.date].filter(Boolean).join(" · ")}
                         </p>
                       )}
-                      {row.scope?.trim() && (
-                        <dl className="mt-3 border-t border-[var(--line)] pt-3 text-sm">
-                          <dt className="font-semibold text-[var(--signal)]">{t.performanceScope}</dt>
-                          <dd className="mt-1 whitespace-pre-line break-words">{row.scope}</dd>
-                        </dl>
-                      )}
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-label={`${row.detail || row.client || t.performanceTitle} · ${detailsLabel}`}
+                        className="mt-3 text-sm font-semibold text-[var(--signal)] after:absolute after:inset-0 after:content-[''] group-hover:underline group-focus-within:underline"
+                        onClick={() => setSelected(row)}
+                      >
+                        {detailsLabel}
+                      </button>
                     </div>
                   </article>
                 ))}
@@ -175,6 +196,39 @@ function PerformanceSections() {
             )}
           </div>
         </section>
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="project-detail-title"
+          className="m-auto max-h-[90dvh] w-[min(92vw,64rem)] max-w-none overflow-auto bg-white p-0 text-[var(--ink)] backdrop:bg-black/60"
+          onClose={() => setSelected(null)}
+        >
+          {selected && (
+            <div>
+              <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-8 sm:py-6">
+                <h2 id="project-detail-title" className="text-lg font-semibold sm:text-2xl">
+                  {selected.detail || selected.client || t.performanceTitle}
+                </h2>
+                <button type="button" className="min-h-11 shrink-0 px-2 text-sm underline underline-offset-4" onClick={() => dialogRef.current?.close()}>
+                  {locale === "ko" ? "닫기" : "Close"}
+                </button>
+              </div>
+              {selected.image?.trim() && (
+                <Image src={selected.image} alt={selected.detail || selected.client} width={1200} height={800} unoptimized className="max-h-[55dvh] w-full bg-[#f6f6f4] object-contain" />
+              )}
+              <div className="space-y-4 px-5 py-5 sm:px-8">
+                <dl className="space-y-3">
+                  {[[t.table.client, selected.client], [t.table.date, selected.date], [t.performanceScope, selected.scope]].map(([label, value]) => value?.trim() && (
+                    <div key={label} className="grid grid-cols-[minmax(5rem,auto)_1fr] gap-x-4 border-b border-[var(--line)] pb-2">
+                      <dt className="font-semibold">{label}</dt>
+                      <dd className="whitespace-pre-line">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {selected.notes && <p className="whitespace-pre-line text-[var(--muted)]">{selected.notes}</p>}
+              </div>
+            </div>
+          )}
+        </dialog>
     </SiteFrame>
   );
 }

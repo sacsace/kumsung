@@ -7,6 +7,7 @@ export type PerformanceItem = {
   detail: string;
   client: string;
   scope?: string;
+  notes?: string;
   image?: string;
 };
 export type CertificateItem = { title: string; image: string };
@@ -17,6 +18,7 @@ export type GalleryItem = {
   caption: string;
 };
 export type TeamMember = {
+  id?: string;
   name: string;
   role: string;
   bio: string;

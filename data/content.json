@@ -78,6 +78,56 @@
           "id": "c-3",
           "name": "업무",
           "logo": ""
+        },
+        {
+          "id": "brochure-client-posco",
+          "name": "포스코",
+          "logo": "/images/clients/posco.jpg"
+        },
+        {
+          "id": "brochure-client-hyundai-mobis",
+          "name": "현대모비스",
+          "logo": "/images/clients/hyundai-mobis.jpg"
+        },
+        {
+          "id": "brochure-client-hyundai-engineering",
+          "name": "현대엔지니어링",
+          "logo": "/images/clients/hyundai-engineering.jpg"
+        },
+        {
+          "id": "brochure-client-sl-lumax",
+          "name": "SL 루막스",
+          "logo": "/images/clients/sl-lumax.jpg"
+        },
+        {
+          "id": "brochure-client-mhe",
+          "name": "만도헬라 일렉트로닉스",
+          "logo": "/images/clients/mhe.jpg"
+        },
+        {
+          "id": "brochure-client-shinsung-cnt",
+          "name": "신성 C&T",
+          "logo": "/images/clients/shinsung-cnt.jpg"
+        },
+        {
+          "id": "brochure-client-pos-hyundai",
+          "name": "POS-현대",
+          "logo": "/images/clients/pos-hyundai.jpg"
+        },
+        {
+          "id": "brochure-client-lg-chem",
+          "name": "LG화학",
+          "logo": "/images/clients/lg-chem.jpg"
+        },
+        {
+          "id": "brochure-client-seoyon-e-hwa",
+          "name": "서연이화",
+          "logo": "/images/clients/seoyon-e-hwa.png"
+        },
+        {
+          "id": "brochure-client-hyundai-glovis",
+          "name": "현대글로비스",
+          "logo": "/images/clients/hyundai-glovis.jpg"
         }
       ]
     },
@@ -90,7 +140,50 @@
         "bio": "",
         "photo": ""
       },
-      "members": []
+      "members": [
+        {
+          "id": "saravana-kumar",
+          "name": "M. Saravana Kumar",
+          "role": "건축설계",
+          "bio": "",
+          "photo": ""
+        },
+        {
+          "id": "balraj",
+          "name": "Balraj",
+          "role": "건축설계",
+          "bio": "",
+          "photo": "/images/team/balraj.jpg"
+        },
+        {
+          "id": "sathish",
+          "name": "Sathish",
+          "role": "건축설계",
+          "bio": "",
+          "photo": "/images/team/sathish.jpg"
+        },
+        {
+          "id": "andrew",
+          "name": "Andrew",
+          "role": "건축설계",
+          "bio": "",
+          "photo": "/images/team/andrew.jpg"
+        },
+        {
+          "id": "vijay",
+          "name": "V. Vijay",
+          "role": "건축설계",
+          "bio": "",
+          "photo": "/images/team/vijay.jpg"
+        },
+        {
+          "id": "vallarasu",
+          "name": "Vallarasu K.",
+          "role": "재무·관리",
+          "bio": "",
+          "photo": "/images/team/vallarasu.jpg"
+        }
+      ]
     },
     "media": {
       "title": "영상",
@@ -234,6 +327,56 @@
           "id": "c-3",
           "name": "Work",
           "logo": ""
+        },
+        {
+          "id": "brochure-client-posco",
+          "name": "POSCO",
+          "logo": "/images/clients/posco.jpg"
+        },
+        {
+          "id": "brochure-client-hyundai-mobis",
+          "name": "Hyundai Mobis",
+          "logo": "/images/clients/hyundai-mobis.jpg"
+        },
+        {
+          "id": "brochure-client-hyundai-engineering",
+          "name": "Hyundai Engineering",
+          "logo": "/images/clients/hyundai-engineering.jpg"
+        },
+        {
+          "id": "brochure-client-sl-lumax",
+          "name": "SL Lumax",
+          "logo": "/images/clients/sl-lumax.jpg"
+        },
+        {
+          "id": "brochure-client-mhe",
+          "name": "Mando Hella Electronics",
+          "logo": "/images/clients/mhe.jpg"
+        },
+        {
+          "id": "brochure-client-shinsung-cnt",
+          "name": "Shinsung C&T",
+          "logo": "/images/clients/shinsung-cnt.jpg"
+        },
+        {
+          "id": "brochure-client-pos-hyundai",
+          "name": "POS-Hyundai",
+          "logo": "/images/clients/pos-hyundai.jpg"
+        },
+        {
+          "id": "brochure-client-lg-chem",
+          "name": "LG Chem",
+          "logo": "/images/clients/lg-chem.jpg"
+        },
+        {
+          "id": "brochure-client-seoyon-e-hwa",
+          "name": "Seoyon E-Hwa",
+          "logo": "/images/clients/seoyon-e-hwa.png"
+        },
+        {
+          "id": "brochure-client-hyundai-glovis",
+          "name": "Hyundai Glovis",
+          "logo": "/images/clients/hyundai-glovis.jpg"
         }
       ]
     },
@@ -241,12 +384,55 @@
       "title": "Team",
       "lead": "Meet the Kumsung Engineering team behind our architecture, interior, and outdoor space design work.",
       "ceo": {
-        "name": "",
-        "role": "",
+        "name": "Chae JuByoung",
+        "role": "Managing Director",
         "bio": "",
         "photo": ""
       },
-      "members": []
+      "members": [
+        {
+          "id": "saravana-kumar",
+          "name": "M. Saravana Kumar",
+          "role": "Architecture",
+          "bio": "",
+          "photo": ""
+        },
+        {
+          "id": "balraj",
+          "name": "Balraj",
+          "role": "Architecture",
+          "bio": "",
+          "photo": "/images/team/balraj.jpg"
+        },
+        {
+          "id": "sathish",
+          "name": "Sathish",
+          "role": "Architecture",
+          "bio": "",
+          "photo": "/images/team/sathish.jpg"
+        },
+        {
+          "id": "andrew",
+          "name": "Andrew",
+          "role": "Architecture",
+          "bio": "",
+          "photo": "/images/team/andrew.jpg"
+        },
+        {
+          "id": "vijay",
+          "name": "V. Vijay",
+          "role": "Architecture",
+          "bio": "",
+          "photo": "/images/team/vijay.jpg"
+        },
+        {
+          "id": "vallarasu",
+          "name": "Vallarasu K.",
+          "role": "Finance & Administration",
+          "bio": "",
+          "photo": "/images/team/vallarasu.jpg"
+        }
+      ]
     },
     "media": {
       "title": "Film",

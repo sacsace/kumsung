@@ -222,7 +222,7 @@ export const ui: Record<Locale, UiCopy> = {
     historyLead: "프로젝트를 시작할 때 적용하는 설계 원칙을 소개합니다.",
     performanceLabel: "실적",
     performanceTitle: "프로젝트",
-    performanceLead: "프로젝트별로 금성엔지니어링이 맡은 업무를 소개합니다. 공개된 도면과 현장 사진도 함께 볼 수 있습니다.",
+    performanceLead: "금성엔지니어링의 프로젝트를 소개합니다. 각 항목에서 등록된 사진과 도면, 프로젝트 정보를 확인할 수 있습니다.",
     performanceScope: "수행 범위",
     performanceEmptyHelp: "새 공간을 계획하고 계신가요? 공간의 용도와 현장 조건을 알려 주시면 필요한 설계 범위를 함께 검토하겠습니다.",
     performanceEmpty: "등록된 프로젝트가 없습니다.",
@@ -383,7 +383,7 @@ export const ui: Record<Locale, UiCopy> = {
     learnMore: "Learn more",
     aboutLabel: "Message from our director",
     aboutPageLabel: "About",
-    aboutPageTitle: "About Us",
+    aboutPageTitle: "About",
     aboutPageLead: "We design buildings, interiors, and outdoor spaces in Chennai.",
     companyLabel: "Company",
     companyTitle: "Company Information",
@@ -412,7 +412,7 @@ export const ui: Record<Locale, UiCopy> = {
     performanceSearch: "Search",
     performanceSearchPlaceholder: "Search by project name, scope, client, or date",
     performanceNoResults: "No matching results.",
-    performanceTotalCount: (n) => `${n} Projects`,
+    performanceTotalCount: (n) => `${n} ${n === 1 ? "project" : "projects"}`,
     performanceResultCount: (shown, total) => `${shown} of ${total} projects`,
     table: {
       date: "Date",
@@ -536,22 +536,20 @@ export const ui: Record<Locale, UiCopy> = {
     gallerySearch: "Search",
     gallerySearchPlaceholder: "Search by title or caption",
     galleryNoResults: "No matching results.",
-    galleryTotalCount: (n) => `Total ${n}`,
+    galleryTotalCount: (n) => `${n} ${n === 1 ? "resource" : "resources"}`,
     galleryResultCount: (shown, total) => `${shown} of ${total} results`,
     galleryViewCard: "Card view",
     galleryViewList: "List view",
   },
 };
 
-export function siteNav(t: UiCopy, options?: { includeTeam?: boolean }) {
-  const includeTeam = options?.includeTeam !== false;
+export function siteNav(locale: Locale) {
   return [
-    { href: "/", label: t.nav.home },
-    { href: "/about", label: t.nav.about },
-    { href: "/services", label: t.nav.services },
-    { href: "/performance", label: t.nav.performance },
-    { href: "/team", label: t.nav.team },
-    { href: "/gallery", label: t.nav.gallery },
-    { href: "/contact#inquiry", label: t.nav.clients },
-  ].filter((item) => includeTeam || item.href !== "/team");
+    { href: "/about", label: locale === "ko" ? "회사소개" : "About" },
+    { href: "/services", label: locale === "ko" ? "서비스" : "Services" },
+    { href: "/performance", label: locale === "ko" ? "프로젝트" : "Projects" },
+    { href: "/team", label: locale === "ko" ? "구성원" : "Team" },
+    { href: "/gallery", label: locale === "ko" ? "자료실" : "Resources" },
+    { href: "/contact#inquiry", label: locale === "ko" ? "프로젝트 문의" : "Project inquiry" },
+  ] as const;
 }

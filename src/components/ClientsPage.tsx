@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { PageIntro } from "@/components/PageIntro";
@@ -11,19 +10,6 @@ import type { ClientItem, Locale, SiteContent } from "@/lib/types";
 function ClientCard({ client }: { client: ClientItem }) {
   return (
     <div className="flex min-h-[112px] flex-col items-center justify-center gap-2.5 rounded-md border border-[var(--line)] bg-white px-4 py-4 text-center">
-      <div className="relative flex h-12 w-full items-center justify-center">
-        {client.logo ? (
-          <Image
-            src={client.logo}
-            alt={client.name}
-            fill
-            className="object-contain"
-            sizes="220px"
-          />
-        ) : (
-          <div className="h-full w-full rounded-md bg-[#f5f7f9]" aria-hidden />
-        )}
-      </div>
       <p className="text-sm font-medium tracking-wide text-[var(--ink)]">
         {client.name || "—"}
       </p>

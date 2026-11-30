@@ -81,6 +81,31 @@ function AboutSections() {
           </div>
         </section>
 
+        <section id="profile" className="section" aria-labelledby="profile-title">
+          <div className="container">
+            <h2 id="profile-title" className="section-title">{locale === "ko" ? "회사 프로필" : "Company profile"}</h2>
+            <p className="section-lead">
+              {locale === "ko"
+                ? "금성엔지니어링은 첸나이를 기반으로 인도와 해외의 건축·산업시설 프로젝트를 수행합니다. 기획과 설계부터 구조·기계·전기·소방 엔지니어링, 시공 지원까지 담당합니다."
+                : "Based in Chennai, Kumsung Engineering works on building and industrial projects in India and overseas. Its work spans planning, design, structural and MEP engineering, fire protection, and construction support."}
+            </p>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+              {(locale === "ko"
+                ? [["2018", "인도 법인 설립"], ["27건 이상", "프로젝트 수행"], ["100,000㎡ 이상", "누적 설계 면적"]]
+                : [["2018", "Established in India"], ["27+ projects", "Project experience"], ["100,000+ m²", "Total area designed"]]
+              ).map(([value, label]) => (
+                <li key={label} className="border-t border-[var(--line)] pt-3">
+                  <strong className="block text-xl font-semibold">{value}</strong>
+                  <span className="text-[var(--muted)]">{label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-sm text-[var(--muted)]">
+              {locale === "ko" ? "2026년 10월 회사 브로슈어 기준" : "Figures as reported in the October 2026 company brochure"}
+            </p>
+          </div>
+        </section>
+
         <section id="company" className="section bg-[#f5f7f9]">
           <div className="container">
             <p className="section-label">{t.companyLabel}</p>
@@ -194,15 +219,6 @@ function AboutSections() {
                       key={cert.title}
                       className="flex items-center gap-4 px-3 py-3 sm:gap-5 sm:px-4"
                     >
-                      <div className="relative h-16 w-20 shrink-0 overflow-hidden bg-white sm:h-20 sm:w-24">
-                        <Image
-                          src={cert.image}
-                          alt={cert.title}
-                          fill
-                          className="object-contain p-1"
-                          sizes="96px"
-                        />
-                      </div>
                       <p className="min-w-0 flex-1 text-sm font-medium text-[var(--ink)] sm:text-base">
                         {cert.title}
                       </p>
@@ -212,20 +228,11 @@ function AboutSections() {
               ) : (
                 <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
                   {filteredCerts.map((cert) => (
-                    <figure key={cert.title} className="border border-[var(--line)] bg-white p-3">
-                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-white sm:aspect-[4/3]">
-                        <Image
-                          src={cert.image}
-                          alt={cert.title}
-                          fill
-                          className="object-contain p-2"
-                          sizes="(max-width: 640px) 100vw, 40vw"
-                        />
-                      </div>
-                      <figcaption className="mt-3 text-sm font-medium text-[var(--muted)]">
+                    <article key={cert.title} className="border border-[var(--line)] bg-white p-3">
+                      <p className="text-sm font-medium text-[var(--muted)]">
                         {cert.title}
-                      </figcaption>
-                    </figure>
+                      </p>
+                    </article>
                   ))}
                 </div>
               )}

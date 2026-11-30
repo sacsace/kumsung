@@ -1,9 +1,10 @@
 import type { ClientItem, Locale, LocaleContent, SiteContent } from "@/lib/types";
+import { brochureProjects } from "@/lib/company-brochure";
 
 const legacyClientLabels: Partial<Record<string, string[]>> = {
-  "c-1": ["주택", "House"],
-  "c-2": ["문화", "Culture"],
-  "c-3": ["업무", "Work"],
+  "c-1": ["주택", "House", "고객사 1"],
+  "c-2": ["문화", "Culture", "고객사 2"],
+  "c-3": ["업무", "Work", "고객사 3"],
 };
 
 function withoutClientPlaceholders(items: ClientItem[] = []) {
@@ -56,6 +57,14 @@ export function resolveLocaleContent(content: SiteContent, locale: Locale): Loca
   const primary = content[locale];
   const secondary = content[locale === "ko" ? "en" : "ko"];
   const resolved = withFallback(primary, secondary) as LocaleContent;
+  const publishedProjects = resolved.performances ?? [];
+  resolved.performances = [
+    ...publishedProjects,
+    ...brochureProjects(locale).filter((project) =>
+      !publishedProjects.some((row) => row.id === project.id ||
+        (row.date === project.date && row.detail?.trim() === project.detail)),
+    ),
+  ];
   if (resolved.clients) {
     resolved.clients = {
       ...resolved.clients,
