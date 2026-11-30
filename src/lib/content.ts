@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import { randomUUID } from "node:crypto";
+import path from "node:path";
 import { ensureServicesContent } from "@/lib/services-default";
 import { migratePublicPlaceholders } from "@/lib/public-content";
 import { sortPerformances, type SiteContent } from "@/lib/types";
@@ -7,6 +8,7 @@ import {
   ensureRuntimeContentFile,
   ensureSeedUploads,
   contentFilePath,
+  getSeedDir,
 } from "@/lib/storage";
 
 export type {
@@ -257,13 +259,42 @@ function ensureChicagoPneumaticFlagships(
   return true;
 }
 
+async function migrateBrochureClients(content: SiteContent, runtimePath: string) {
+  const seedPath = path.join(getSeedDir(), "content.json");
+  if (content.brochureClientsMigrated || path.resolve(runtimePath) === path.resolve(seedPath)) return false;
+
+  const seed = JSON.parse(await fs.readFile(seedPath, "utf-8")) as SiteContent;
+  for (const locale of ["ko", "en"] as const) {
+    const defaults = seed[locale].clients;
+    const clients = content[locale].clients ?? { ...defaults, items: [] };
+    const items = clients.items ?? [];
+    for (const client of defaults.items.filter(({ id }) => id.startsWith("brochure-client-"))) {
+      const existing = items.find(({ id, name }) =>
+        id === client.id || name.trim().toLowerCase() === client.name.trim().toLowerCase(),
+      );
+      if (!existing) {
+        items.push({ ...client });
+      } else if (!existing.logo?.trim() ||
+        (existing.id === client.id &&
+          /-transparent\.png$/.test(client.logo) &&
+          /^\/images\/clients\//.test(existing.logo) &&
+          existing.logo.replace(/\.(?:jpg|png)$/, "-transparent.png") === client.logo)) {
+        existing.logo = client.logo;
+      }
+    }
+    content[locale].clients = { ...clients, items };
+  }
+  content.brochureClientsMigrated = true;
+  return true;
+}
+
 export async function getContent(): Promise<SiteContent> {
   const contentPath = await ensureRuntimeContentFile();
   // Restore bundled CMS images into the volume when missing (survives redeploy).
   await ensureSeedUploads();
   const raw = await fs.readFile(contentPath, "utf-8");
   const content = JSON.parse(raw) as SiteContent;
-  let contentMigrated = false;
+  let contentMigrated = await migrateBrochureClients(content, contentPath);
 
   for (const locale of ["ko", "en"] as const) {
     const hero = content[locale]?.hero;
@@ -299,7 +330,7 @@ export async function getContent(): Promise<SiteContent> {
   }
 
   if (contentMigrated) {
-    await fs.writeFile(contentPath, JSON.stringify(content, null, 2), "utf-8");
+    await writeContentFile(contentPath, content);
   }
 
   for (const locale of ["ko", "en"] as const) {
@@ -365,8 +396,15 @@ export async function saveContent(content: SiteContent): Promise<void> {
   for (const locale of ["ko", "en"] as const) {
     content[locale].performances = sortPerformances(content[locale].performances, true);
   }
-  const contentPath = contentFilePath();
-  await ensureRuntimeContentFile();
+  const contentPath = await ensureRuntimeContentFile();
+  if (!content.brochureClientsMigrated && path.resolve(contentPath) !== path.resolve(getSeedDir(), "content.json")) {
+    const previous = JSON.parse(await fs.readFile(contentPath, "utf-8")) as SiteContent;
+    if (previous.brochureClientsMigrated) content.brochureClientsMigrated = true;
+  }
+  await writeContentFile(contentPath, content);
+}
+
+async function writeContentFile(contentPath: string, content: SiteContent): Promise<void> {
   const temporaryPath = `${contentPath}.${randomUUID()}.tmp`;
   try {
     await fs.writeFile(temporaryPath, JSON.stringify(content, null, 2), "utf-8");

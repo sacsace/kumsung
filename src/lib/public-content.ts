@@ -1,4 +1,4 @@
-import type { GalleryItem, PerformanceItem, SiteContent } from "@/lib/types";
+import type { GalleryItem, Locale, PerformanceItem, SiteContent } from "@/lib/types";
 import { servicesCopy } from "@/lib/services";
 
 const BLANK_COMPANY = new Set(["", "—", "-", "–", "스튜디오", "studio"]);
@@ -87,7 +87,7 @@ const copyRevisions = {
   ],
 } as const;
 
-function applyCopyRevisions(block: SiteContent["ko"], locale: keyof SiteContent) {
+function applyCopyRevisions(block: SiteContent["ko"], locale: Locale) {
   let changed = false;
   for (const [path, previous, revised] of copyRevisions[locale]) {
     const fields = path.split(".");
