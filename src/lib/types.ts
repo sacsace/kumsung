@@ -174,6 +174,7 @@ export type SiteContent = {
   ko: LocaleContent;
   en: LocaleContent;
   brochureClientsMigrated?: true;
+  brochureTeamMigrated?: true;
 };
 
 /** Normalize date strings like 2022.04.30 / 2022-4-30 / 2022.4 for sorting */

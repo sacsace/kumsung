@@ -259,11 +259,7 @@ function ensureChicagoPneumaticFlagships(
   return true;
 }
 
-async function migrateBrochureClients(content: SiteContent, runtimePath: string) {
-  const seedPath = path.join(getSeedDir(), "content.json");
-  if (content.brochureClientsMigrated || path.resolve(runtimePath) === path.resolve(seedPath)) return false;
-
-  const seed = JSON.parse(await fs.readFile(seedPath, "utf-8")) as SiteContent;
+function migrateBrochureClients(content: SiteContent, seed: SiteContent) {
   for (const locale of ["ko", "en"] as const) {
     const defaults = seed[locale].clients;
     const clients = content[locale].clients ?? { ...defaults, items: [] };
@@ -285,6 +281,38 @@ async function migrateBrochureClients(content: SiteContent, runtimePath: string)
     content[locale].clients = { ...clients, items };
   }
   content.brochureClientsMigrated = true;
+}
+
+function migrateBrochureTeam(content: SiteContent, seed: SiteContent) {
+  for (const locale of ["ko", "en"] as const) {
+    const defaults = seed[locale].team;
+    const team = content[locale].team ?? { ...defaults, members: [] };
+    const members = team.members ?? [];
+    for (const member of defaults.members.filter(({ id }) => Boolean(id))) {
+      const existing = members.find(({ id, name }) =>
+        id === member.id || name.trim().toLowerCase() === member.name.trim().toLowerCase(),
+      );
+      if (!existing) {
+        members.push({ ...member });
+      } else {
+        existing.id ||= member.id;
+        if (!existing.photo?.trim()) existing.photo = member.photo;
+      }
+    }
+    const ceo = team.ceo?.name?.trim() ? team.ceo : { ...defaults.ceo, photo: team.ceo?.photo || defaults.ceo.photo };
+    content[locale].team = { ...team, ceo, members };
+  }
+  content.brochureTeamMigrated = true;
+}
+
+async function migrateBrochureContent(content: SiteContent, runtimePath: string) {
+  const seedPath = path.join(getSeedDir(), "content.json");
+  if ((content.brochureClientsMigrated && content.brochureTeamMigrated) ||
+    path.resolve(runtimePath) === path.resolve(seedPath)) return false;
+
+  const seed = JSON.parse(await fs.readFile(seedPath, "utf-8")) as SiteContent;
+  if (!content.brochureClientsMigrated) migrateBrochureClients(content, seed);
+  if (!content.brochureTeamMigrated) migrateBrochureTeam(content, seed);
   return true;
 }
 
@@ -294,7 +322,7 @@ export async function getContent(): Promise<SiteContent> {
   await ensureSeedUploads();
   const raw = await fs.readFile(contentPath, "utf-8");
   const content = JSON.parse(raw) as SiteContent;
-  let contentMigrated = await migrateBrochureClients(content, contentPath);
+  let contentMigrated = await migrateBrochureContent(content, contentPath);
 
   for (const locale of ["ko", "en"] as const) {
     const hero = content[locale]?.hero;
@@ -397,9 +425,11 @@ export async function saveContent(content: SiteContent): Promise<void> {
     content[locale].performances = sortPerformances(content[locale].performances, true);
   }
   const contentPath = await ensureRuntimeContentFile();
-  if (!content.brochureClientsMigrated && path.resolve(contentPath) !== path.resolve(getSeedDir(), "content.json")) {
+  if ((!content.brochureClientsMigrated || !content.brochureTeamMigrated) &&
+    path.resolve(contentPath) !== path.resolve(getSeedDir(), "content.json")) {
     const previous = JSON.parse(await fs.readFile(contentPath, "utf-8")) as SiteContent;
     if (previous.brochureClientsMigrated) content.brochureClientsMigrated = true;
+    if (previous.brochureTeamMigrated) content.brochureTeamMigrated = true;
   }
   await writeContentFile(contentPath, content);
 }
