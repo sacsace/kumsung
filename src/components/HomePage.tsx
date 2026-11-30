@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { SiteFrame } from "@/components/SiteFrame";
-import { brochureProjects } from "@/lib/company-brochure";
 import type { Locale, PerformanceItem, SiteContent } from "@/lib/types";
 import { siteNav } from "@/lib/ui";
 import styles from "./HomePage.module.css";
@@ -64,8 +63,7 @@ function ProjectGallery({ id, title, projects }: {
 
 function HomeSections() {
   const { content, locale, t } = useLanguage();
-  const brochure = new Map(brochureProjects(locale).map((project) => [project.id, project]));
-  const published = content.performances ?? [];
+  const published = new Map(content.performances.map((project) => [project.id, project]));
 
   return (
     <SiteFrame>
@@ -123,11 +121,8 @@ function HomeSections() {
         <div id="home-projects">
           {featuredGroups.map((group) => {
             const projects = group.ids.flatMap((id) => {
-              const source = brochure.get(`brochure-${id}`);
-              if (!source) return [];
-              const project = published.find((row) => row.id === source.id ||
-                (row.date === source.date && row.detail?.trim() === source.detail));
-              return project ? [{ ...project, image: project.image?.trim() || source.image }] : [];
+              const project = published.get(`brochure-${id}`);
+              return project ? [project] : [];
             });
             return <ProjectGallery key={group.sectionId} id={group.sectionId} title={group[locale]} projects={projects} />;
           })}

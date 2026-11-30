@@ -11,6 +11,7 @@ import type {
   Locale,
   LocaleContent,
   PerformanceItem,
+  ProjectAttachment,
   SiteContent,
   TeamMember,
 } from "@/lib/types";
@@ -245,9 +246,13 @@ export default function AdminPage() {
     return { ...current, [editLocale]: next };
   }
 
-  function updateLocale(next: LocaleContent) {
+  function updateLocale(next: LocaleContent, changeOther?: (content: LocaleContent) => LocaleContent) {
     const nextContent = buildNextContent(next);
     if (!nextContent) return;
+    if (changeOther) {
+      const other = editLocale === "ko" ? "en" : "ko";
+      nextContent[other] = changeOther(nextContent[other]);
+    }
     contentRef.current = nextContent;
     setContent(nextContent);
     setDirty(JSON.stringify(nextContent) !== savedRef.current);
@@ -723,11 +728,18 @@ export default function AdminPage() {
                 <PerformanceEditor
                   ui={t}
                   items={localeContent.performances}
-                  onSave={(performances) => {
+                  onSave={(performances, project, deletedProjectId) => {
                     updateLocale({
                       ...localeContent,
                       performances,
-                    });
+                    }, (other) => ({
+                      ...other,
+                      performances: deletedProjectId
+                        ? other.performances.filter(({ id }) => id !== deletedProjectId)
+                        : other.performances.map((row) => project && row.id === project.id
+                          ? { ...row, image: project.image, attachments: project.attachments }
+                          : row),
+                    }));
                   }}
                 />
               )}
@@ -976,44 +988,67 @@ function PerformanceEditor({
 }: {
   ui: AdminUi;
   items: PerformanceItem[];
-  onSave: (items: PerformanceItem[]) => void | Promise<void>;
+  onSave: (items: PerformanceItem[], project?: PerformanceItem, deletedProjectId?: string) => void;
 }) {
   const rows = ensurePerformanceIds(items);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+  const [draft, setDraft] = useState<PerformanceItem | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  type SortColumn = "date" | "detail" | "client";
+  const [sort, setSort] = useState<{ column: SortColumn; direction: "ascending" | "descending" }>({
+    column: "date",
+    direction: "descending",
+  });
+  const sortedRows = sort.column === "date"
+    ? sortPerformances(rows, sort.direction === "descending")
+    : [...rows].sort((a, b) => {
+      const direction = sort.direction === "ascending" ? 1 : -1;
+      return direction * (a[sort.column] || "").localeCompare(b[sort.column] || "", undefined, { sensitivity: "base", numeric: true });
+    });
+  const sortHeaders: { column: SortColumn; label: string; className: string }[] = [
+    { column: "date", label: ui.date, className: "w-28 sm:w-36" },
+    { column: "detail", label: ui.performanceName, className: "" },
+    { column: "client", label: ui.performanceClient, className: "hidden w-1/4 sm:table-cell" },
+  ];
 
-  function updateItem(index: number, patch: Partial<PerformanceItem>) {
-    onSave(rows.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  function sortBy(column: SortColumn) {
+    setSort((current) => ({
+      column,
+      direction: current.column === column
+        ? current.direction === "ascending" ? "descending" : "ascending"
+        : column === "date" ? "descending" : "ascending",
+    }));
   }
 
-  function addItem() {
-    const id = crypto.randomUUID();
-    onSave([...rows, { id, date: "", detail: "", client: "" }]);
-    setOpenId(id);
+  function updateDraft(patch: Partial<PerformanceItem>) {
+    setDraft((current) => current ? { ...current, ...patch } : current);
   }
 
-  function requestRemove(index: number) {
-    setPendingDelete(index);
+  function saveDraft() {
+    if (!draft?.detail.trim() || uploading) return;
+    const project = { ...draft, detail: draft.detail.trim() };
+    onSave(existing ? rows.map((item) => item.id === project.id ? project : item) : [...rows, project], project);
+    setDraft(null);
   }
 
   function confirmRemove() {
-    if (pendingDelete === null) return;
-    if (rows[pendingDelete]?.id === openId) setOpenId(null);
-    onSave(rows.filter((_, i) => i !== pendingDelete));
+    if (!pendingDelete) return;
+    onSave(rows.filter(({ id }) => id !== pendingDelete), undefined, pendingDelete);
+    setDraft(null);
     setPendingDelete(null);
   }
 
-  const openIndex = rows.findIndex((item) => item.id === openId);
-  const openItem = openIndex >= 0 ? rows[openIndex] : null;
+  const existing = draft && rows.find(({ id }) => id === draft.id);
+  const openItem = draft;
 
   return (
     <>
       <Panel title={ui.performance} hint={openItem ? undefined : ui.performanceHint}>
         {openItem ? (
-          <div className="grid gap-4">
+          <form className="grid gap-4" data-admin-item-draft onSubmit={(event) => { event.preventDefault(); saveDraft(); }}>
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-bold">{ui.performance}</h3>
-              <button type="button" onClick={() => setOpenId(null)} className="text-sm text-[var(--muted)] hover:underline">
+              <h3 className="text-sm font-bold">{existing ? ui.edit : ui.performanceAdd}</h3>
+              <button type="button" disabled={uploading} onClick={() => setDraft(null)} className="text-sm text-[var(--muted)] hover:underline">
                 {ui.backToList}
               </button>
             </div>
@@ -1021,7 +1056,7 @@ function PerformanceEditor({
               <span className="font-medium">{ui.date}</span>
               <input
                 value={openItem.date}
-                onChange={(e) => updateItem(openIndex, { date: e.target.value })}
+                onChange={(e) => updateDraft({ date: e.target.value })}
                 placeholder="2022.11.30"
                 className="w-full border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--navy)]"
               />
@@ -1030,7 +1065,8 @@ function PerformanceEditor({
               <span className="font-medium">{ui.performanceName}</span>
               <input
                 value={openItem.detail}
-                onChange={(e) => updateItem(openIndex, { detail: e.target.value })}
+                onChange={(e) => updateDraft({ detail: e.target.value })}
+                required
                 className="w-full border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--navy)]"
               />
             </label>
@@ -1038,66 +1074,98 @@ function PerformanceEditor({
               <span className="font-medium">{ui.performanceClient}</span>
               <input
                 value={openItem.client}
-                onChange={(e) => updateItem(openIndex, { client: e.target.value })}
+                onChange={(e) => updateDraft({ client: e.target.value })}
                 className="w-full border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--navy)]"
               />
             </label>
             <TextArea
               label={ui.performanceScope}
               value={openItem.scope || ""}
-              onChange={(scope) => updateItem(openIndex, { scope })}
+              onChange={(scope) => updateDraft({ scope })}
               rows={3}
+            />
+            <TextArea
+              label={ui.performanceNotes}
+              value={openItem.notes || ""}
+              onChange={(notes) => updateDraft({ notes })}
+              rows={4}
             />
             <ProjectCoverField
               key={openItem.id}
               ui={ui}
               image={openItem.image || ""}
-              onChange={(image) => updateItem(openIndex, { image })}
+              onChange={(image) => updateDraft({ image })}
+              uploading={uploading}
+              setUploading={setUploading}
+            />
+            <ProjectAttachmentsField
+              ui={ui}
+              items={openItem.attachments ?? []}
+              onChange={(attachments) => updateDraft({ attachments })}
+              uploading={uploading}
+              setUploading={setUploading}
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => requestRemove(openIndex)}
-                className="text-sm text-red-600 hover:underline"
-              >
-                {ui.delete}
-              </button>
-              <button type="button" onClick={() => setOpenId(null)} className="btn border border-[var(--line)] bg-white text-sm">
-                {ui.backToList}
+              {existing && (
+                <button type="button" disabled={uploading} onClick={() => setPendingDelete(existing.id ?? null)} className="text-sm text-red-600 hover:underline">
+                  {ui.delete}
+                </button>
+              )}
+              <button type="submit" disabled={uploading || !openItem.detail.trim()} className="btn btn-primary ml-auto text-sm disabled:opacity-50">
+                {ui.performanceSave}
               </button>
             </div>
-          </div>
+          </form>
         ) : (
           <>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-[var(--muted)]">{ui.total(rows.length)}</p>
           <button
             type="button"
-            onClick={addItem}
+            onClick={() => setDraft({ id: crypto.randomUUID(), date: "", detail: "", client: "" })}
             className="btn border border-[var(--line)] bg-white text-sm"
           >
             {ui.performanceAdd}
           </button>
         </div>
 
-        <div className="overflow-hidden border border-[var(--line)]">
-          {rows.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-[var(--muted)]">{ui.performanceEmpty}</p>
-          ) : (
-            rows.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setOpenId(item.id || null)}
-                className="flex w-full items-baseline gap-4 border-b border-[var(--line)] px-4 py-3 text-left last:border-b-0 hover:bg-[#f7f6f3]"
-              >
-                <span className="w-28 shrink-0 text-sm text-[var(--muted)]">{item.date || "—"}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.detail || "—"}</span>
-                <span className="hidden max-w-[10rem] truncate text-sm text-[var(--muted)] sm:block">{item.client || "—"}</span>
-              </button>
-            ))
-          )}
-        </div>
+        {rows.length === 0 ? (
+          <p className="border border-[var(--line)] px-4 py-10 text-center text-sm text-[var(--muted)]">{ui.performanceEmpty}</p>
+        ) : (
+          <div className="overflow-x-auto border border-[var(--line)]">
+            <table aria-label={ui.performance} className="w-full table-fixed text-left text-sm">
+              <thead className="border-b border-[var(--line)] bg-[#f4f6f5]">
+                <tr>
+                  {sortHeaders.map(({ column, label, className }) => (
+                    <th key={column} scope="col" className={className} aria-sort={sort.column === column ? sort.direction : undefined}>
+                      <button type="button" onClick={() => sortBy(column)} className="flex w-full items-center gap-1 px-4 py-3 text-left hover:underline">
+                        {label}
+                        <span aria-hidden="true" className="text-[var(--muted)]">
+                          {sort.column === column ? sort.direction === "ascending" ? "↑" : "↓" : "↕"}
+                        </span>
+                      </button>
+                    </th>
+                  ))}
+                  <th scope="col" className="w-20 px-4 py-3 text-right">{ui.actions}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--line)]">
+                {sortedRows.map((item) => (
+                  <tr key={item.id} onClick={() => setDraft(item)} className="cursor-pointer hover:bg-[#f7f6f3]">
+                    <td className="px-4 py-3 text-[var(--muted)]">{item.date || "—"}</td>
+                    <td className="truncate px-4 py-3 font-medium" title={item.detail}>{item.detail || "—"}</td>
+                    <td className="hidden truncate px-4 py-3 text-[var(--muted)] sm:table-cell" title={item.client}>{item.client || "—"}</td>
+                    <td className="px-4 py-3 text-right">
+                      <button type="button" onClick={(event) => { event.stopPropagation(); setDraft(item); }} aria-label={`${ui.edit} · ${item.detail}`} className="hover:underline">
+                        {ui.edit}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
           </>
         )}
       </Panel>
@@ -1116,9 +1184,93 @@ function PerformanceEditor({
   );
 }
 
-function ProjectCoverField({ ui, image, onChange }: { ui: AdminUi; image: string; onChange: (url: string) => void }) {
-  const [uploading, setUploading] = useState(false);
-  const [pendingImage, setPendingImage] = useState("");
+function ProjectAttachmentsField({ ui, items, onChange, uploading, setUploading }: {
+  ui: AdminUi;
+  items: ProjectAttachment[];
+  onChange: (items: ProjectAttachment[]) => void;
+  uploading: boolean;
+  setUploading: (uploading: boolean) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploadingAttachments, setUploadingAttachments] = useState(false);
+  const [failedFiles, setFailedFiles] = useState<string[]>([]);
+
+  async function upload(files: File[]) {
+    setUploading(true);
+    setUploadingAttachments(true);
+    setFailedFiles([]);
+    const added: ProjectAttachment[] = [];
+    const failures: string[] = [];
+    try {
+      for (const file of files) {
+        try {
+          const body = new FormData();
+          body.append("file", file);
+          const response = await fetch("/api/upload", { method: "POST", body });
+          if (!response.ok) throw new Error("Upload failed");
+          const { url } = (await response.json()) as { url: string };
+          const type = isCertificatePdf(url) ? "pdf"
+            : /\.(mp4|webm)$/i.test(url) ? "video"
+            : /\.(jpg|png|webp|gif)$/i.test(url) ? "image" : null;
+          if (!type) throw new Error("Unsupported attachment");
+          added.push({ url, name: file.name, type });
+        } catch {
+          failures.push(file.name);
+        }
+      }
+      if (added.length) onChange([...items, ...added]);
+      setFailedFiles(failures);
+    } finally {
+      setUploadingAttachments(false);
+      setUploading(false);
+    }
+  }
+
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm font-medium">{ui.projectAttachments}</legend>
+      <p className="text-xs text-[var(--muted)]">{ui.projectAttachmentHint}</p>
+      <button type="button" disabled={uploading} onClick={() => inputRef.current?.click()} className={styles.secondary}>
+        <span aria-hidden="true">＋</span> {ui.projectAttachFiles}
+      </button>
+      {uploadingAttachments && <p role="status" className="text-xs text-[var(--muted)]">{ui.projectUploading}</p>}
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf"
+        disabled={uploading}
+        hidden
+        onChange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? []);
+          event.currentTarget.value = "";
+          if (files.length) void upload(files);
+        }}
+      />
+      {failedFiles.length > 0 && <p role="alert" className="text-sm text-red-600">{ui.projectAttachmentError} · {failedFiles.join(", ")}</p>}
+      {items.length > 0 && (
+        <ul className="divide-y divide-[var(--line)] border border-[var(--line)]">
+          {items.map((item) => (
+            <li key={item.url} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+              <a href={item.url} target="_blank" rel="noreferrer" className="min-w-0 truncate underline">{item.name}</a>
+              <button type="button" disabled={uploading} className="shrink-0 text-red-600 hover:underline" onClick={() => onChange(items.filter(({ url }) => url !== item.url))}>
+                {ui.delete}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </fieldset>
+  );
+}
+
+function ProjectCoverField({ ui, image, onChange, uploading, setUploading }: {
+  ui: AdminUi;
+  image: string;
+  onChange: (url: string) => void;
+  uploading: boolean;
+  setUploading: (uploading: boolean) => void;
+}) {
   const [error, setError] = useState("");
 
   async function upload(file: File) {
@@ -1131,7 +1283,7 @@ function ProjectCoverField({ ui, image, onChange }: { ui: AdminUi; image: string
       if (!response.ok) throw new Error("Upload failed");
       const { url } = (await response.json()) as { url?: string };
       if (!url) throw new Error("Missing image URL");
-      setPendingImage(url);
+      onChange(url);
     } catch {
       setError(ui.heroUploadFailed);
     } finally {
@@ -1140,32 +1292,16 @@ function ProjectCoverField({ ui, image, onChange }: { ui: AdminUi; image: string
   }
 
   return (
-    <div className="grid gap-3" data-admin-item-draft={pendingImage || uploading ? "" : undefined}>
+    <div className="grid gap-3">
       <ImageAttach
         label={ui.performanceCover}
         hint={ui.performanceCoverHint}
-        value={pendingImage || image}
+        value={image}
         uploading={uploading}
         fit="contain"
         onFile={(file) => void upload(file)}
-        onClear={() => {
-          if (pendingImage) setPendingImage("");
-          else onChange("");
-        }}
+        onClear={() => onChange("")}
       />
-      {pendingImage && (
-        <button
-          type="button"
-          className={styles.secondary}
-          disabled={uploading}
-          onClick={() => {
-            onChange(pendingImage);
-            setPendingImage("");
-          }}
-        >
-          {ui.performanceApplyCover}
-        </button>
-      )}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     </div>
   );

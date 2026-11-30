@@ -26,6 +26,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  experimental: {
+    // Allow the 50 MiB video limit plus the multipart envelope.
+    proxyClientMaxBodySize: 51 * 1024 * 1024,
+  },
   async redirects() {
     return [{ source: "/clients", destination: "/contact", permanent: true }];
   },

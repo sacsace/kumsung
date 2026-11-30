@@ -59,7 +59,7 @@ const menuGroupsKo: MenuGroup[] = [
     label: "사업·서비스",
     items: [
       { id: "services", label: "서비스", desc: "제공 서비스·제품" },
-      { id: "performance", label: "실적", desc: "주요 수행" },
+      { id: "performance", label: "프로젝트", desc: "프로젝트 관리" },
       { id: "clients", label: "고객사", desc: "고객사 목록" },
     ],
   },
@@ -104,7 +104,7 @@ const menuGroupsEn: MenuGroup[] = [
     label: "Business",
     items: [
       { id: "services", label: "Services", desc: "Offerings and products" },
-      { id: "performance", label: "Performance", desc: "Key projects" },
+      { id: "performance", label: "Projects", desc: "Manage projects" },
       { id: "clients", label: "Clients", desc: "Client list" },
     ],
   },
@@ -254,26 +254,34 @@ export function adminUi(locale: Locale) {
     historySave: en ? "Save" : "저장",
     historySaved: en ? "Saved" : "저장됨",
     historyDeleteConfirm: en ? "Delete this history entry?" : "이 연혁을 삭제할까요?",
-    performance: en ? "Performance" : "실적",
+    performance: en ? "Projects" : "프로젝트",
     performanceHint: en
-      ? "Add key project records. Save after edit."
-      : "주요 실적을 등록·수정합니다. 수정 후 저장하세요.",
-    performanceAdd: en ? "Add performance" : "실적 추가",
+      ? "Add a project or select one to edit its details and attachments."
+      : "프로젝트를 추가하거나 목록에서 선택해 상세 정보와 첨부 파일을 수정하세요.",
+    performanceAdd: en ? "Add project" : "프로젝트 추가",
     performanceEmpty: en
-      ? "No performance records yet. Add one with the button above."
-      : "등록된 실적이 없습니다. 위 버튼으로 추가하세요.",
+      ? "No projects yet."
+      : "등록된 프로젝트가 없습니다.",
     performanceSave: en ? "Save" : "저장",
     performanceSaved: en ? "Saved" : "저장됨",
     performanceClient: en ? "Client" : "고객사",
     performanceName: en ? "Project name" : "프로젝트명",
+    actions: en ? "Actions" : "관리",
     performanceScope: en ? "Scope of work" : "수행 범위",
+    performanceNotes: en ? "Project details" : "프로젝트 상세 설명",
     performanceCover: en ? "Cover photo or drawing" : "대표 사진 또는 도면",
     performanceCoverHint: en ? "JPG, PNG, WEBP or GIF, up to 8 MB" : "JPG, PNG, WEBP, GIF · 최대 8MB",
-    performanceApplyCover: en ? "Apply cover image" : "대표 이미지 적용",
+    projectAttachments: en ? "Project attachments" : "프로젝트 첨부 파일",
+    projectAttachFiles: en ? "Add attachments" : "첨부 파일 추가",
+    projectUploading: en ? "Uploading…" : "업로드 중…",
+    projectAttachmentHint: en
+      ? "Photos up to 8 MB, MP4 and WebM up to 50 MB, PDFs up to 40 MB per file."
+      : "파일당 사진 8MB, 동영상(MP4·WebM) 50MB, PDF 40MB까지 첨부할 수 있습니다.",
+    projectAttachmentError: en ? "Could not upload" : "업로드 실패",
     languageFallbackHint: en
       ? "If a field is blank, the public site shows the Korean value when available."
       : "입력란을 비워 두면 공개 사이트에 기존 영어 값이 있을 경우 그 내용을 표시합니다.",
-    performanceDeleteConfirm: en ? "Delete this performance record?" : "이 실적을 삭제할까요?",
+    performanceDeleteConfirm: en ? "Delete this project from both language versions?" : "이 프로젝트를 한국어와 영어 페이지에서 모두 삭제할까요?",
     services: en ? "Services" : "서비스",
     servicesPage: en ? "Page copy" : "페이지 문구",
     servicesNavigation: en ? "Service editor sections" : "서비스 편집 메뉴",

@@ -9,7 +9,9 @@ export type PerformanceItem = {
   scope?: string;
   notes?: string;
   image?: string;
+  attachments?: ProjectAttachment[];
 };
+export type ProjectAttachment = { url: string; name: string; type: "image" | "video" | "pdf" };
 export type CertificateItem = { title: string; image: string };
 export type GalleryItem = {
   id: string;
@@ -175,6 +177,7 @@ export type SiteContent = {
   en: LocaleContent;
   brochureClientsMigrated?: true;
   brochureTeamMigrated?: true;
+  brochureProjectsMigrated?: true;
 };
 
 /** Normalize date strings like 2022.04.30 / 2022-4-30 / 2022.4 for sorting */

@@ -3,11 +3,11 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { ensureServicesContent } from "@/lib/services-default";
 import { migratePublicPlaceholders } from "@/lib/public-content";
+import { brochureProjects } from "@/lib/company-brochure";
 import { sortPerformances, type SiteContent } from "@/lib/types";
 import {
   ensureRuntimeContentFile,
   ensureSeedUploads,
-  contentFilePath,
   getSeedDir,
 } from "@/lib/storage";
 
@@ -361,8 +361,19 @@ export async function getContent(): Promise<SiteContent> {
     await writeContentFile(contentPath, content);
   }
 
+  const importBrochureProjects = !content.brochureProjectsMigrated;
   for (const locale of ["ko", "en"] as const) {
     const localeData = content[locale];
+    if (importBrochureProjects) {
+      const projects = localeData.performances ?? [];
+      for (const project of brochureProjects(locale)) {
+        const existing = projects.find((row) => row.id === project.id) ??
+          projects.find((row) => row.date === project.date && row.detail?.trim() === project.detail);
+        if (existing) existing.id = project.id;
+        else projects.push(project);
+      }
+      localeData.performances = projects;
+    }
     if (!localeData.hero.videoUrl) localeData.hero.videoUrl = "";
     if (!localeData.hero.slides?.length) {
       localeData.hero.slides = defaultHeroSlides(locale);
@@ -417,6 +428,8 @@ export async function getContent(): Promise<SiteContent> {
     localeData.performances = sortPerformances(localeData.performances, true);
   }
 
+  // The first CMS save persists the imported rows, including any edits or deletions.
+  content.brochureProjectsMigrated = true;
   return content;
 }
 

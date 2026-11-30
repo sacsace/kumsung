@@ -1,5 +1,4 @@
 import type { ClientItem, Locale, LocaleContent, SiteContent } from "@/lib/types";
-import { brochureProjects } from "@/lib/company-brochure";
 
 const legacyClientLabels: Partial<Record<string, string[]>> = {
   "c-1": ["주택", "House", "고객사 1"],
@@ -44,7 +43,11 @@ function withFallback(primary: unknown, secondary: unknown): unknown {
   if (isRecord(primary) && isRecord(secondary)) {
     return Object.fromEntries(
       [...new Set([...Object.keys(primary), ...Object.keys(secondary)])].map(
-        (key) => [key, withFallback(primary[key], secondary[key])],
+        (key) => [
+          key,
+          // Project attachments are shared across languages. An empty list also records a deletion.
+          key === "attachments" ? primary[key] ?? secondary[key] : withFallback(primary[key], secondary[key]),
+        ],
       ),
     );
   }
@@ -57,14 +60,6 @@ export function resolveLocaleContent(content: SiteContent, locale: Locale): Loca
   const primary = content[locale];
   const secondary = content[locale === "ko" ? "en" : "ko"];
   const resolved = withFallback(primary, secondary) as LocaleContent;
-  const publishedProjects = resolved.performances ?? [];
-  resolved.performances = [
-    ...publishedProjects,
-    ...brochureProjects(locale).filter((project) =>
-      !publishedProjects.some((row) => row.id === project.id ||
-        (row.date === project.date && row.detail?.trim() === project.detail)),
-    ),
-  ];
   if (resolved.clients) {
     resolved.clients = {
       ...resolved.clients,

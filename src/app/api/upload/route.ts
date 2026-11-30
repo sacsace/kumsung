@@ -74,6 +74,8 @@ export async function POST(request: Request) {
     else if (nameExt === "png") mime = "image/png";
     else if (nameExt === "webp") mime = "image/webp";
     else if (nameExt === "gif") mime = "image/gif";
+    else if (nameExt === "mp4") mime = "video/mp4";
+    else if (nameExt === "webm") mime = "video/webm";
   }
 
   if (!ALLOWED.has(mime)) {

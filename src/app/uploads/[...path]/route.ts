@@ -63,5 +63,21 @@ export async function GET(request: Request, context: RouteContext) {
       `attachment; filename*=UTF-8''${encodeURIComponent(safeName)}`;
   }
 
+  if (contentType.startsWith("video/")) {
+    const size = hit.data.length;
+    headers["Accept-Ranges"] = "bytes";
+    const range = request.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start > end) {
+        headers["Content-Range"] = `bytes */${size}`;
+        return new NextResponse(null, { status: 416, headers });
+      }
+      headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+      return new NextResponse(hit.data.subarray(start, end + 1), { status: 206, headers });
+    }
+  }
+
   return new NextResponse(hit.data, { headers });
 }
