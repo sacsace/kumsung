@@ -217,7 +217,7 @@ function AboutSections() {
               {filteredCerts.length === 0 ? (
                 <p className="mt-8 text-[var(--muted)]">{t.certNoResults}</p>
               ) : (
-                <ul className={certView === "list" ? "mt-8 grid gap-px border border-[var(--line)] bg-[var(--line)]" : "mt-8 grid gap-4 sm:grid-cols-2 lg:max-w-3xl"}>
+                <ul className={certView === "list" ? "mt-8 grid gap-px border border-[var(--line)] bg-[var(--line)]" : "mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"}>
                   {filteredCerts.map((cert, index) => (
                     <li key={`${cert.title}-${index}`} className={certView === "list" ? "bg-white" : "border border-[var(--line)] bg-white"}>
                       {certificateSource(cert.image) ? (
