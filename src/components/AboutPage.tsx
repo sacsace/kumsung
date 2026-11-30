@@ -12,7 +12,7 @@ import { SafeSearchInput } from "@/components/SafeSearchInput";
 import { ViewModeToggle } from "@/components/ViewModeToggle";
 import { visibleCompanyValue } from "@/lib/public-content";
 import { certificateSource, isCertificatePdf } from "@/lib/certificates";
-import type { CertificateItem, SiteContent } from "@/lib/types";
+import type { CertificateItem, CompanyProfileFile, SiteContent } from "@/lib/types";
 
 type CertViewMode = "card" | "list";
 
@@ -34,7 +34,7 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
   );
 }
 
-function AboutSections() {
+function AboutSections({ profile }: { profile?: CompanyProfileFile }) {
   const { content, locale, t } = useLanguage();
   const { greeting, company, history, certificates } = content;
   const paragraphs = splitParagraphs(greeting.body);
@@ -44,6 +44,8 @@ function AboutSections() {
   const [certView, setCertView] = useState<CertViewMode>("card");
   const [certificatePreview, setCertificatePreview] = useState<CertificateItem | null>(null);
   const allCerts = certificates || [];
+  const profileUrl = certificateSource(profile?.url);
+  const profileIsPdf = isCertificatePdf(profileUrl);
 
   const certSearch = certQuery.trim().toLowerCase();
   const filteredCerts = certSearch
@@ -107,6 +109,23 @@ function AboutSections() {
             <p className="mt-5 text-sm text-[var(--muted)]">
               {locale === "ko" ? "2026년 10월 회사 브로슈어 기준" : "Figures as reported in the October 2026 company brochure"}
             </p>
+            {profile && profileUrl && (
+              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-4 text-sm">
+                {profileIsPdf && (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setCertificatePreview({ title: locale === "ko" ? "회사 프로필" : "Company profile", image: profileUrl })}
+                    className="inline-flex min-h-11 items-center rounded-sm border border-[var(--line)] bg-white px-4 font-semibold transition-colors hover:bg-[var(--surface)]"
+                  >
+                    {locale === "ko" ? "PDF 미리보기" : "Preview PDF"}
+                  </button>
+                )}
+                <a href={`${profileUrl}?download=${encodeURIComponent(profile.name)}`} download={profile.name} className="inline-flex min-h-11 items-center rounded-sm bg-[var(--ink)] px-4 font-semibold text-white transition-colors hover:bg-[var(--muted)]">
+                  {locale === "ko" ? "회사 프로파일 다운로드" : "Download company profile"}
+                </a>
+              </div>
+            )}
           </div>
         </section>
 
@@ -256,7 +275,7 @@ export function AboutPage({
 }) {
   return (
     <LanguageProvider siteContent={content} initialLocale={initialLocale}>
-      <AboutSections />
+      <AboutSections profile={content.companyProfile} />
     </LanguageProvider>
   );
 }

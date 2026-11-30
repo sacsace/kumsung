@@ -6,6 +6,7 @@ import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } f
 import type {
   CertificateItem,
   ClientItem,
+  CompanyProfileFile,
   GalleryItem,
   HistoryItem,
   Locale,
@@ -253,6 +254,10 @@ export default function AdminPage() {
       const other = editLocale === "ko" ? "en" : "ko";
       nextContent[other] = changeOther(nextContent[other]);
     }
+    updateContent(nextContent);
+  }
+
+  function updateContent(nextContent: SiteContent) {
     contentRef.current = nextContent;
     setContent(nextContent);
     setDirty(JSON.stringify(nextContent) !== savedRef.current);
@@ -684,6 +689,14 @@ export default function AdminPage() {
 
               {section === "company" && (
                 <>
+                  <CompanyProfileEditor
+                    ui={t}
+                    profile={content.companyProfile}
+                    onChange={(companyProfile) => {
+                      const current = contentRef.current;
+                      if (current) updateContent({ ...current, companyProfile });
+                    }}
+                  />
                   {([
                     { title: t.companyOverviewSection, keys: ["legalName", "founded", "employees", "businessType", "businessItem"] },
                     { title: t.companyContactSection, keys: ["email", "phone", "chennaiOffice", "chennaiMapEmbed", "branchIndia", "branchIndiaMapEmbed"] },
@@ -2369,6 +2382,72 @@ function TeamEditor({
       />
     )}
     </>
+  );
+}
+
+function CompanyProfileEditor({ ui, profile, onChange }: {
+  ui: AdminUi;
+  profile?: CompanyProfileFile;
+  onChange: (profile?: CompanyProfileFile) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function upload(file: File) {
+    setError("");
+    if (!/\.(pdf|pptx?|docx?)$/i.test(file.name) || !file.size || file.size > 40 * 1024 * 1024) {
+      setError(ui.companyProfileFileError);
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body });
+      if (!response.ok) throw new Error(ui.companyProfileUploadError);
+      const { url, fileName } = (await response.json()) as { url?: string; fileName?: string };
+      if (!url || !/^\/uploads\/[\w-]+\.(pdf|pptx?|docx?)$/i.test(url)) {
+        throw new Error(ui.companyProfileUploadError);
+      }
+      onChange({ url, name: fileName || file.name });
+    } catch {
+      setError(ui.companyProfileUploadError);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <EditorSection title={ui.companyProfileFile} description={ui.companyProfileFileHint}>
+      <div className="space-y-3" data-admin-item-draft={uploading ? "" : undefined}>
+        {profile && <a href={profile.url} target="_blank" rel="noreferrer" className="block break-all text-sm underline">{profile.name}</a>}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={uploading} onClick={() => inputRef.current?.click()} className={styles.secondary}>
+            {profile ? ui.companyProfileReplace : ui.companyProfileUpload}
+          </button>
+          {profile && (
+            <button type="button" disabled={uploading} onClick={() => { setError(""); onChange(); }} className={styles.secondary}>
+              {ui.delete}
+            </button>
+          )}
+        </div>
+        <input
+          type="file"
+          ref={inputRef}
+          accept=".pdf,.ppt,.pptx,.doc,.docx"
+          hidden
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void upload(file);
+          }}
+        />
+        {uploading && <p role="status" className="text-sm text-[var(--muted)]">{ui.projectUploading}</p>}
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      </div>
+    </EditorSection>
   );
 }
 

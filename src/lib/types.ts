@@ -172,9 +172,12 @@ export type ServicesContent = {
   categories: ServiceCategoryItem[];
 };
 
+export type CompanyProfileFile = { url: string; name: string };
+
 export type SiteContent = {
   ko: LocaleContent;
   en: LocaleContent;
+  companyProfile?: CompanyProfileFile;
   brochureClientsMigrated?: true;
   brochureTeamMigrated?: true;
   brochureProjectsMigrated?: true;

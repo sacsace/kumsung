@@ -18,6 +18,8 @@ const DOC_TYPES = new Set([
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   "application/vnd.ms-excel",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ]);
@@ -36,6 +38,8 @@ const EXT_BY_TYPE: Record<string, string> = {
   "application/pdf": "pdf",
   "application/msword": "doc",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.ms-powerpoint": "ppt",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
   "application/vnd.ms-excel": "xls",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
 };
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No file" }, { status: 400 });
   }
 
-  // Some browsers send empty type for doc/docx — fall back to extension.
+  // Some browsers omit the MIME type for office files.
   let mime = file.type;
   const nameExt = extFromName(file.name);
   if (!mime || mime === "application/octet-stream") {
@@ -66,7 +70,9 @@ export async function POST(request: Request) {
     else if (nameExt === "docx") {
       mime =
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    } else if (nameExt === "xls") mime = "application/vnd.ms-excel";
+    } else if (nameExt === "ppt") mime = "application/vnd.ms-powerpoint";
+    else if (nameExt === "pptx") mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+    else if (nameExt === "xls") mime = "application/vnd.ms-excel";
     else if (nameExt === "xlsx") {
       mime =
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -82,7 +88,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Unsupported file type (PDF, Word, Excel, JPG/PNG/WEBP/GIF, MP4/WEBM)",
+          "Unsupported file type (PDF, PowerPoint, Word, Excel, JPG/PNG/WEBP/GIF, MP4/WEBM)",
       },
       { status: 400 },
     );

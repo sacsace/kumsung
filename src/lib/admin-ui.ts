@@ -295,6 +295,14 @@ export function adminUi(locale: Locale) {
     servicesInquiryPlacement: en ? "The inquiry button label also appears on the service cards." : "문의 버튼 문구는 제공 서비스 카드에도 표시됩니다.",
     greetingPlacement: en ? "The message displayed on the About page." : "회사 소개 페이지에 표시되는 인사말입니다.",
     companyOverviewSection: en ? "Company profile" : "회사 개요",
+    companyProfileFile: en ? "Company profile file" : "회사 프로파일 파일",
+    companyProfileFileHint: en
+      ? "Shown in About us in both languages. PDF, PPT, PPTX, DOC, DOCX · up to 40 MB."
+      : "한국어·영어 회사소개에 공통으로 표시됩니다. PDF, PPT, PPTX, DOC, DOCX · 최대 40MB.",
+    companyProfileUpload: en ? "Upload profile" : "프로파일 업로드",
+    companyProfileReplace: en ? "Replace file" : "파일 변경",
+    companyProfileFileError: en ? "Choose a PDF, PowerPoint or Word file up to 40 MB." : "40MB 이하의 PDF, PowerPoint 또는 Word 파일을 선택하세요.",
+    companyProfileUploadError: en ? "The profile could not be uploaded." : "프로파일을 업로드하지 못했습니다.",
     companyContactSection: en ? "Contact and locations" : "연락처 및 위치",
     companyRegistrationSection: en ? "Business registration" : "법인 등록 정보",
     servicesCtaButton: en ? "Inquiry button" : "문의 버튼 문구",
