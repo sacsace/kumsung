@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useState, type CSSProperties } from "react";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { SiteFrame } from "@/components/SiteFrame";
 import type { Locale, PerformanceItem, SiteContent } from "@/lib/types";
@@ -63,6 +64,7 @@ function ProjectGallery({ id, title, projects }: {
 
 function HomeSections() {
   const { content, locale, t } = useLanguage();
+  const [motionPaused, setMotionPaused] = useState(false);
   const published = new Map(content.performances.map((project) => [project.id, project]));
 
   return (
@@ -76,7 +78,7 @@ function HomeSections() {
           </div>
 
           <div className={styles.directoryStage}>
-            <nav className={styles.directory} aria-label={locale === "ko" ? "건축 도면 메뉴" : "Architectural drawing navigation"}>
+            <nav className={styles.directory} data-motion-paused={motionPaused} aria-label={locale === "ko" ? "건축 도면 메뉴" : "Architectural drawing navigation"}>
               <Image
                 className={styles.directoryArt}
                 src={directoryImage}
@@ -98,12 +100,12 @@ function HomeSections() {
                   );
                 })}
               </svg>
-              {siteNav(locale).map(({ href, label }) => {
+              {siteNav(locale).map(({ href, label }, index) => {
                 const { labelY, edge, area } = menuPositions[href];
                 const position = { [edge]: "2%", top: `${labelY}%` };
                 const outline = `polygon(${area.map(([x, y]) => `${x}% ${y}%`).join(", ")})`;
                 return (
-                  <div className={styles.directorySpot} key={href}>
+                  <div className={styles.directorySpot} key={href} style={{ "--directory-delay": `${index * 1.65}s` } as CSSProperties}>
                     <div className={styles.directoryLift} aria-hidden="true">
                       <div style={{ clipPath: outline, backgroundImage: `url(${directoryImage})` }} />
                     </div>
@@ -114,6 +116,16 @@ function HomeSections() {
                   </div>
                 );
               })}
+              <button
+                type="button"
+                className={styles.directoryMotion}
+                onClick={() => setMotionPaused((paused) => !paused)}
+                aria-label={motionPaused
+                  ? (locale === "ko" ? "도면 애니메이션 재생" : "Play drawing animation")
+                  : (locale === "ko" ? "도면 애니메이션 일시 정지" : "Pause drawing animation")}
+              >
+                <span aria-hidden="true">{motionPaused ? "▶" : "Ⅱ"}</span>
+              </button>
             </nav>
           </div>
         </section>

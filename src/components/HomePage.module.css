@@ -55,6 +55,7 @@
 
 .directory {
   position: relative;
+  --directory-lift: clamp(-10px, -1.3cqw, -4px);
   /* Fit the drawing's aspect ratio inside both dimensions of its grid area. */
   width: min(100cqw, calc(100cqh * 1009 / 1558), 1009px);
 }
@@ -128,7 +129,33 @@
 
 .directorySpot:is(:hover, :focus-within) .directoryLift {
   opacity: 1;
-  transform: translateY(clamp(-10px, -1.3cqw, -4px));
+  transform: translateY(var(--directory-lift));
+}
+
+.directoryMotion {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--home-muted);
+  font-size: 0.875rem;
+}
+
+.directoryMotion:hover { color: #25231d; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .directory:not([data-motion-paused="true"]):not(:has(.directorySpot:is(:hover, :focus-within))) .directoryLift {
+    animation: directory-float 11s ease-in-out var(--directory-delay) infinite;
+  }
+}
+
+@keyframes directory-float {
+  0%, 19%, 100% { opacity: 0; transform: translateY(0); }
+  8%, 11% { opacity: 0.86; transform: translateY(var(--directory-lift)); }
 }
 
 .directoryLeaders { z-index: 3; color: #56503e; }
@@ -136,6 +163,7 @@
 .directoryLeaders ellipse { fill: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
+  .directoryMotion { display: none; }
   .directoryLift,
   .directoryLink span { transition: none; }
   .directorySpot:is(:hover, :focus-within) .directoryLift { transform: none; }
