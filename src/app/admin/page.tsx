@@ -49,6 +49,7 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [content, setContent] = useState<SiteContent | null>(null);
   const [editLocale, setEditLocale] = useState<Locale>("ko");
   const [section, setSection] = useState<AdminSectionId>("dashboard");
@@ -101,6 +102,7 @@ export default function AdminPage() {
         void loadStorageStatus();
       }
       setLoadError(false);
+      return authenticated;
     } catch {
       if (!signal?.aborted) setLoadError(true);
     } finally {
@@ -164,9 +166,16 @@ export default function AdminPage() {
         setLoginError("비밀번호가 올바르지 않습니다.");
         return;
       }
+      if (res.status === 503) {
+        setLoginError("서버의 관리자 세션 설정(ADMIN_SECRET)을 확인해 주세요.");
+        return;
+      }
       if (!res.ok) throw new Error("Login unavailable");
       setPassword("");
-      await load();
+      setPasswordVisible(false);
+      if ((await load()) === false) {
+        setLoginError("로그인 세션을 저장하지 못했습니다. HTTPS 주소로 접속하고 쿠키 설정을 확인해 주세요.");
+      }
     } catch {
       setLoginError("로그인할 수 없습니다. 관리자 설정과 연결 상태를 확인하세요.");
     } finally {
@@ -271,27 +280,38 @@ export default function AdminPage() {
           onSubmit={onLogin}
           className={styles.login}
         >
-          <div className="flex items-center gap-3">
-            <AdminMark className="h-10 w-10 text-lg" />
-            <div>
-              <h1 className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl">
-                관리자 로그인
-              </h1>
-            </div>
-          </div>
+          <h1 className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl">
+            관리자 로그인
+          </h1>
           <p className="mt-3 text-sm text-[var(--muted)]">사이트 콘텐츠(한/영)를 수정합니다.</p>
-          <label className="mt-6 block text-sm font-medium text-[var(--ink)]">
+          <label htmlFor="admin-login-password" className="mt-6 block text-sm font-medium text-[var(--ink)]">
             비밀번호
+          </label>
+          <div className="relative mt-2">
             <input
-              type="password"
+              id="admin-login-password"
+              type={passwordVisible ? "text" : "password"}
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-2 w-full border border-[var(--line)] px-3 py-2.5 outline-none focus:border-[var(--navy)]"
+              className="w-full border border-[var(--line)] py-2.5 pr-12 pl-3 outline-none focus:border-[var(--navy)] [&::-ms-reveal]:hidden"
               autoFocus
             />
-          </label>
+            <button
+              type="button"
+              aria-controls="admin-login-password"
+              aria-label={passwordVisible ? "비밀번호 숨기기" : "비밀번호 보기"}
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--navy)]"
+              onClick={() => setPasswordVisible(!passwordVisible)}
+            >
+              <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+                <circle cx="12" cy="12" r="2.5" />
+                {passwordVisible && <path d="m3 3 18 18" />}
+              </svg>
+            </button>
+          </div>
           {loginError && <p role="alert" className="mt-3 text-sm text-red-700">{loginError}</p>}
           <button type="submit" className={styles.primary + " mt-6 w-full"} disabled={authBusy}>
             {authBusy ? "로그인 중…" : "로그인"}
