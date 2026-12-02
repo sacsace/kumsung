@@ -76,12 +76,12 @@ function AboutSections({ profile }: { profile?: CompanyProfileFile }) {
             </div>
             <div className="grid min-h-36 place-items-center border border-[var(--line)] bg-[var(--surface)] px-7 py-10 sm:min-h-52 lg:self-center">
               <Image
-                src="/images/kumsung-wordmark.webp"
-                alt="Kumsung Architecture & Design"
-                width={720}
-                height={148}
-                sizes="(min-width: 1024px) 384px, 75vw"
-                className="h-auto w-full max-w-sm"
+                src="/images/kumsung-engineering-logo.png"
+                alt="Kumsung Engineering"
+                width={1328}
+                height={1184}
+                sizes="(max-width: 30rem) 75vw, 224px"
+                className="h-auto w-full max-w-56"
               />
             </div>
           </div>

@@ -52,8 +52,36 @@
   padding-inline: var(--page-x);
 }
 
-.wordmark { flex: 0 0 auto; margin-inline-end: auto; }
-.wordmark img { display: block; width: clamp(6.2rem, 12vw, 8.8rem); height: auto; }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.4rem, 1.1vw, 0.75rem);
+  min-width: 0;
+  margin-inline-end: auto;
+  font-size: clamp(0.75rem, 1.6vw, 0.95rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.wordmarkName { transform: translate(-2px, 8px); }
+
+.wordmarkSymbol {
+  position: relative;
+  flex: none;
+  width: clamp(1.7575rem, 3.8vw, 2.47rem);
+  aspect-ratio: 660 / 580;
+  overflow: hidden;
+}
+
+/* Show the symbol from the original stacked logo. */
+.wordmarkSymbol img {
+  position: absolute;
+  inset-inline-start: -48.48%;
+  inset-block-start: -10.34%;
+  width: 201.21%;
+  max-width: none;
+  height: auto;
+}
 
 .menu { position: relative; }
 .navigation {

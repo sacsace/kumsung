@@ -35,13 +35,16 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       <header className={styles.header}>
         <div className={styles.headerBar}>
           <Link href="/" className={styles.wordmark}>
-            <Image
-              src="/images/kumsung-wordmark.webp"
-              alt="Kumsung Engineering"
-              width={720}
-              height={148}
-              sizes="(min-width: 73.34rem) 8.8rem, (min-width: 51.67rem) 12vw, 6.2rem"
-            />
+            <span className={styles.wordmarkSymbol}>
+              <Image
+                src="/images/kumsung-engineering-logo.png"
+                alt=""
+                width={1328}
+                height={1184}
+                sizes="(max-width: 44rem) 61px, 80px"
+              />
+            </span>
+            <span className={styles.wordmarkName}>{ko ? "금성엔지니어링" : "Kumsung Engineering"}</span>
           </Link>
           <div className={styles.languages} role="group" aria-label={locale === "ko" ? "언어 선택" : "Language selection"}>
             <button type="button" lang="ko" aria-pressed={locale === "ko"} onClick={() => setLocale("ko")}>한국어</button>
