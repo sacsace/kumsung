@@ -579,7 +579,7 @@ export default function AdminPage() {
             <div key={editLocale} className={styles.editorStack}>
               {editingContent && (
                 <p className="border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--muted)]">
-                  {t.languageFallbackHint}
+                  {section === "performance" ? t.performanceLanguageHint : t.languageFallbackHint}
                 </p>
               )}
               {section === "hero" && (
@@ -742,17 +742,21 @@ export default function AdminPage() {
                   ui={t}
                   items={localeContent.performances}
                   onSave={(performances, project, deletedProjectId) => {
+                    const previousProject = project && localeContent.performances.find(({ id }) => id === project.id);
                     updateLocale({
                       ...localeContent,
                       performances,
-                    }, (other) => ({
-                      ...other,
-                      performances: deletedProjectId
-                        ? other.performances.filter(({ id }) => id !== deletedProjectId)
-                        : other.performances.map((row) => project && row.id === project.id
-                          ? { ...row, image: project.image, attachments: project.attachments }
-                          : row),
-                    }));
+                    }, (other) => {
+                      if (deletedProjectId) {
+                        return {
+                          ...other,
+                          performances: other.performances.filter(({ id }) => id !== deletedProjectId),
+                        };
+                      }
+                      if (!project || other.performances.some(({ id }) => id === project.id)) return other;
+                      // For older one-language projects, keep the copy already visible through public fallback.
+                      return { ...other, performances: [...other.performances, previousProject ?? project] };
+                    });
                   }}
                 />
               )}

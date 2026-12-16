@@ -43,11 +43,7 @@ function withFallback(primary: unknown, secondary: unknown): unknown {
   if (isRecord(primary) && isRecord(secondary)) {
     return Object.fromEntries(
       [...new Set([...Object.keys(primary), ...Object.keys(secondary)])].map(
-        (key) => [
-          key,
-          // Project attachments are shared across languages. An empty list also records a deletion.
-          key === "attachments" ? primary[key] ?? secondary[key] : withFallback(primary[key], secondary[key]),
-        ],
+        (key) => [key, withFallback(primary[key], secondary[key])],
       ),
     );
   }
@@ -55,11 +51,22 @@ function withFallback(primary: unknown, secondary: unknown): unknown {
   return primary;
 }
 
+function resolveProjects(primary: LocaleContent["performances"] = [], secondary: LocaleContent["performances"] = []) {
+  const ids = new Set(primary.map(({ id }) => id).filter(nonBlank));
+  // Once both versions exist, even an empty field belongs to its own language.
+  return [...primary, ...secondary.filter(({ id }) => !id || !ids.has(id))];
+}
+
 /** Public presentation only. The CMS continues to edit and save each locale separately. */
 export function resolveLocaleContent(content: SiteContent, locale: Locale): LocaleContent {
   const primary = content[locale];
   const secondary = content[locale === "ko" ? "en" : "ko"];
-  const resolved = withFallback(primary, secondary) as LocaleContent;
+  const { performances: primaryProjects, ...primaryFields } = primary;
+  const { performances: secondaryProjects, ...secondaryFields } = secondary;
+  const resolved = {
+    ...withFallback(primaryFields, secondaryFields) as Omit<LocaleContent, "performances">,
+    performances: resolveProjects(primaryProjects, secondaryProjects),
+  };
   if (resolved.clients) {
     resolved.clients = {
       ...resolved.clients,

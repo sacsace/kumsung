@@ -278,6 +278,9 @@ export function adminUi(locale: Locale) {
       ? "Photos up to 8 MB, MP4 and WebM up to 50 MB, PDFs up to 40 MB per file."
       : "파일당 사진 8MB, 동영상(MP4·WebM) 50MB, PDF 40MB까지 첨부할 수 있습니다.",
     projectAttachmentError: en ? "Could not upload" : "업로드 실패",
+    performanceLanguageHint: en
+      ? "New projects use the same initial content in both languages. Later edits apply only to the selected language."
+      : "새 프로젝트는 입력한 내용이 두 언어에 모두 저장됩니다. 이후 수정은 선택한 언어에만 반영됩니다.",
     languageFallbackHint: en
       ? "If a field is blank, the public site shows the Korean value when available."
       : "입력란을 비워 두면 공개 사이트에 기존 영어 값이 있을 경우 그 내용을 표시합니다.",

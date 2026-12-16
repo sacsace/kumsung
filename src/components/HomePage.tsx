@@ -6,6 +6,7 @@ import { useState, type CSSProperties } from "react";
 import { LanguageProvider, useLanguage } from "@/components/LanguageProvider";
 import { SiteFrame } from "@/components/SiteFrame";
 import type { Locale, PerformanceItem, SiteContent } from "@/lib/types";
+import { sortPerformances } from "@/lib/types";
 import { siteNav } from "@/lib/ui";
 import styles from "./HomePage.module.css";
 
@@ -23,15 +24,15 @@ const menuPositions = {
 const directoryImage = "/images/cohousing-navigation-clean.png";
 
 const featuredGroups = [
-  { sectionId: "home-featured", ko: "최근 프로젝트", en: "Recent work", ids: ["34b", "34a", "33b"] },
   { sectionId: "home-industrial", ko: "산업시설", en: "Industrial projects", ids: ["30b", "28a", "19a", "14a", "32a", "16b"] },
   { sectionId: "home-commercial", ko: "상업·업무시설", en: "Commercial and workplace projects", ids: ["35a", "27a", "25b"] },
 ];
 
-function ProjectGallery({ id, title, projects }: {
+function ProjectGallery({ id, title, projects, showFullDate = false }: {
   id: string;
   title: string;
   projects: PerformanceItem[];
+  showFullDate?: boolean;
 }) {
   if (projects.length === 0) return null;
 
@@ -40,8 +41,10 @@ function ProjectGallery({ id, title, projects }: {
       <h2 id={id}>{title}</h2>
       <ul className={styles.galleryGrid} role="list">
         {projects.map((project, index) => {
-          const year = project.date?.match(/\b(?:19|20)\d{2}\b/)?.[0] || project.date;
-          const meta = [project.detail && project.client, year].filter(Boolean);
+          const date = showFullDate
+            ? project.date
+            : project.date?.match(/\b(?:19|20)\d{2}\b/)?.[0] || project.date;
+          const meta = [project.detail && project.client, date].filter(Boolean);
           const href = project.id ? "/performance#project-" + encodeURIComponent(project.id) : "/performance";
           return (
             <li key={project.id || project.date + "-" + index}>
@@ -65,6 +68,7 @@ function ProjectGallery({ id, title, projects }: {
 function HomeSections() {
   const { content, locale, t } = useLanguage();
   const [motionPaused, setMotionPaused] = useState(false);
+  const recentProjects = sortPerformances(content.performances).slice(0, 3);
   const published = new Map(content.performances.map((project) => [project.id, project]));
 
   return (
@@ -131,6 +135,12 @@ function HomeSections() {
         </section>
 
         <div id="home-projects">
+          <ProjectGallery
+            id="home-featured"
+            title={locale === "ko" ? "최근 프로젝트" : "Recent work"}
+            projects={recentProjects}
+            showFullDate
+          />
           {featuredGroups.map((group) => {
             const projects = group.ids.flatMap((id) => {
               const project = published.get(`brochure-${id}`);
