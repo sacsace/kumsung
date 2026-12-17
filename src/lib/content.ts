@@ -425,18 +425,26 @@ export async function getContent(): Promise<SiteContent> {
     localeData.performances = (localeData.performances || []).map((item, index) =>
       item.id ? item : { ...item, id: `p-${locale}-${index}` },
     );
-    localeData.performances = sortPerformances(localeData.performances, true);
   }
 
   // The first CMS save persists the imported rows, including any edits or deletions.
   content.brochureProjectsMigrated = true;
+  ensureProjectsInBothLocales(content);
   return content;
 }
 
+function ensureProjectsInBothLocales(content: SiteContent) {
+  const { ko, en } = content;
+  const koIds = new Set(ko.performances.map(({ id }) => id));
+  const enIds = new Set(en.performances.map(({ id }) => id));
+  const missingInKorean = en.performances.filter(({ id }) => id && !koIds.has(id));
+  const missingInEnglish = ko.performances.filter(({ id }) => id && !enIds.has(id));
+  ko.performances = sortPerformances([...ko.performances, ...missingInKorean]);
+  en.performances = sortPerformances([...en.performances, ...missingInEnglish]);
+}
+
 export async function saveContent(content: SiteContent): Promise<void> {
-  for (const locale of ["ko", "en"] as const) {
-    content[locale].performances = sortPerformances(content[locale].performances, true);
-  }
+  ensureProjectsInBothLocales(content);
   const contentPath = await ensureRuntimeContentFile();
   if ((!content.brochureClientsMigrated || !content.brochureTeamMigrated) &&
     path.resolve(contentPath) !== path.resolve(getSeedDir(), "content.json")) {
