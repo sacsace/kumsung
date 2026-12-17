@@ -58,6 +58,7 @@ export default function AdminPage() {
   const [content, setContent] = useState<SiteContent | null>(null);
   const [editLocale, setEditLocale] = useState<Locale>("ko");
   const [section, setSection] = useState<AdminSectionId>("dashboard");
+  const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
   const [heroSlideMode, setHeroSlideMode] = useState<"list" | "create" | "edit">("list");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [statusKey, setStatusKey] = useState<"" | "failed">("");
@@ -353,16 +354,41 @@ export default function AdminPage() {
   const previewPath = adminPreviewPaths[section];
   const editingContent = Boolean(previewPath) || section === "clients";
 
+  function navigateWithDraftCheck(action: () => void) {
+    if (hasOpenItemDraft()) {
+      setPendingNavigation(() => action);
+    } else {
+      action();
+    }
+  }
+
   function navigate(next: AdminSectionId) {
-    if (next !== section && hasOpenItemDraft() && !window.confirm(t.leaveItemDraft)) return;
-    if (next !== section) setHeroSlideMode("list");
-    setSection(next);
-    setSidebarOpen(false);
-    if (sidebarOpen) menuToggle.current?.focus();
+    function selectSection() {
+      if (next !== section) setHeroSlideMode("list");
+      setSection(next);
+      setSidebarOpen(false);
+      if (sidebarOpen) menuToggle.current?.focus();
+    }
+
+    if (next === section) selectSection();
+    else navigateWithDraftCheck(selectSection);
   }
 
   return (
     <div className={styles.shell} lang={editLocale}>
+      {pendingNavigation && (
+        <ConfirmDialog
+          title={t.leaveItemDraftTitle}
+          message={t.leaveItemDraft}
+          confirmLabel={t.leaveItemDraftContinue}
+          cancelLabel={t.confirmCancel}
+          onConfirm={() => {
+            setPendingNavigation(null);
+            pendingNavigation();
+          }}
+          onCancel={() => setPendingNavigation(null)}
+        />
+      )}
       {/* Mobile overlay */}
       {sidebarOpen && (
         <button
@@ -473,9 +499,11 @@ export default function AdminPage() {
                           key={code}
                           type="button"
                           onClick={() => {
-                            if (code === editLocale || (hasOpenItemDraft() && !window.confirm(t.leaveItemDraft))) return;
-                            setHeroSlideMode("list");
-                            setEditLocale(code);
+                            if (code === editLocale) return;
+                            navigateWithDraftCheck(() => {
+                              setHeroSlideMode("list");
+                              setEditLocale(code);
+                            });
                           }}
                           aria-pressed={editLocale === code}
                           aria-label={code === "ko" ? "한국어" : "English"}

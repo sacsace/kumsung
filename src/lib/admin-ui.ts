@@ -171,6 +171,8 @@ export function adminUi(locale: Locale) {
     confirmCancel: en ? "Cancel" : "취소",
     applyAdd: en ? "Add to list" : "목록에 추가",
     applyEdit: en ? "Apply to list" : "목록에 반영",
+    leaveItemDraftTitle: en ? "Discard unsaved input?" : "입력 내용을 취소할까요?",
+    leaveItemDraftContinue: en ? "Discard and continue" : "입력 취소 후 이동",
     leaveItemDraft: en
       ? "The open item form will close and its inputs will be discarded. Continue?"
       : "열려 있는 항목의 입력 내용이 취소됩니다. 이동할까요?",
