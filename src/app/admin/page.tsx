@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import styles from "./admin.module.css";
-import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { FormEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import type {
   CertificateItem,
   ClientItem,
@@ -1834,59 +1834,49 @@ function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onCancel();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    cancelRef.current?.focus();
+  }, []);
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/40"
-        aria-label={cancelLabel}
-        onClick={onCancel}
-      />
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        aria-describedby="confirm-dialog-desc"
-        className="relative w-full max-w-sm border border-[var(--line)] bg-white p-5 shadow-lg sm:p-6"
-      >
-        <h3
-          id="confirm-dialog-title"
-          className="text-sm font-medium tracking-wide text-[var(--ink)]"
-        >
-          {title}
-        </h3>
-        <p
-          id="confirm-dialog-desc"
-          className="mt-3 text-sm font-normal leading-relaxed text-[var(--muted)]"
-        >
-          {message}
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="border border-[var(--line)] bg-white px-4 py-2 text-sm text-[var(--ink)] hover:bg-[#f5f7f9]"
-          >
-            {cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="bg-[var(--navy)] px-4 py-2 text-sm font-normal text-white hover:opacity-90"
-          >
-            {confirmLabel}
-          </button>
-        </div>
+    <dialog
+      ref={dialogRef}
+      role="alertdialog"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      className={styles.confirmDialog}
+      onClose={onCancel}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+    >
+      <div className={styles.confirmBody}>
+        <span className={styles.confirmIcon} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10.3 4.2 2.7 17.5A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.5L13.7 4.2a2 2 0 0 0-3.4 0Z" />
+            <path d="M12 9v4m0 3h.01" />
+          </svg>
+        </span>
+        <h3 id={titleId}>{title}</h3>
+        <p id={descriptionId}>{message}</p>
       </div>
-    </div>
+      <div className={styles.confirmActions}>
+        <button ref={cancelRef} type="button" className={styles.secondary} onClick={() => dialogRef.current?.close()}>
+          {cancelLabel}
+        </button>
+        <button type="button" className={styles.confirmDelete} onClick={onConfirm}>
+          {confirmLabel}
+        </button>
+      </div>
+    </dialog>
   );
 }
 
