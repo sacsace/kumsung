@@ -28,11 +28,10 @@ const featuredGroups = [
   { sectionId: "home-commercial", ko: "상업·업무시설", en: "Commercial and workplace projects", ids: ["35a", "27a", "25b"] },
 ];
 
-function ProjectGallery({ id, title, projects, showFullDate = false }: {
+function ProjectGallery({ id, title, projects }: {
   id: string;
   title: string;
   projects: PerformanceItem[];
-  showFullDate?: boolean;
 }) {
   if (projects.length === 0) return null;
 
@@ -41,10 +40,7 @@ function ProjectGallery({ id, title, projects, showFullDate = false }: {
       <h2 id={id}>{title}</h2>
       <ul className={styles.galleryGrid} role="list">
         {projects.map((project, index) => {
-          const date = showFullDate
-            ? project.date
-            : project.date?.match(/\b(?:19|20)\d{2}\b/)?.[0] || project.date;
-          const meta = [project.detail && project.client, date].filter(Boolean);
+          const meta = [project.detail && project.client, project.date].filter(Boolean);
           const href = project.id ? "/performance#project-" + encodeURIComponent(project.id) : "/performance";
           return (
             <li key={project.id || project.date + "-" + index}>
@@ -139,7 +135,6 @@ function HomeSections() {
             id="home-featured"
             title={locale === "ko" ? "최근 프로젝트" : "Recent work"}
             projects={recentProjects}
-            showFullDate
           />
           {featuredGroups.map((group) => {
             const projects = group.ids.flatMap((id) => {

@@ -211,6 +211,24 @@ const MONTH_NAME_TO_NUM: Record<string, number> = {
   december: 12,
 };
 
+export function normalizeProjectDate(date: string): string | undefined {
+  const value = date.trim();
+  if (!value) return "";
+
+  const numeric = value.match(/^(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})\.?$/)
+    ?? value.match(/^(\d{4})(\d{2})(\d{2})$/)
+    ?? value.match(/^(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일$/);
+  const english = value.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+  const year = numeric?.[1] ?? english?.[3];
+  const month = numeric?.[2] ?? (english ? MONTH_NAME_TO_NUM[english[1].toLowerCase()] : undefined);
+  const day = numeric?.[3] ?? english?.[2];
+  if (!year || year === "0000" || !month || !day) return undefined;
+
+  const iso = `${year}-${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`;
+  const parsed = new Date(`${iso}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === iso ? iso : undefined;
+}
+
 export function dateSortKey(date: string): number {
   const trimmed = date.trim();
 

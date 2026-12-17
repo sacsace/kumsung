@@ -16,7 +16,7 @@ import type {
   SiteContent,
   TeamMember,
 } from "@/lib/types";
-import { sortPerformances } from "@/lib/types";
+import { normalizeProjectDate, sortPerformances } from "@/lib/types";
 import type { Inquiry } from "@/lib/inquiry";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { HeroSlidesEditor } from "@/components/admin/HeroSlidesEditor";
@@ -1072,11 +1072,14 @@ function PerformanceEditor({
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium">{ui.date}</span>
               <input
-                value={openItem.date}
+                type="date"
+                value={normalizeProjectDate(openItem.date) ?? ""}
                 onChange={(e) => updateDraft({ date: e.target.value })}
-                placeholder="2022.11.30"
                 className="w-full border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--navy)]"
               />
+              {normalizeProjectDate(openItem.date) === undefined && (
+                <span className="text-[var(--muted)]">{openItem.date}</span>
+              )}
             </label>
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium">{ui.performanceName}</span>

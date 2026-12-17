@@ -4,7 +4,7 @@ import path from "node:path";
 import { ensureServicesContent } from "@/lib/services-default";
 import { migratePublicPlaceholders } from "@/lib/public-content";
 import { brochureProjects } from "@/lib/company-brochure";
-import { sortPerformances, type SiteContent } from "@/lib/types";
+import { normalizeProjectDate, sortPerformances, type PerformanceItem, type SiteContent } from "@/lib/types";
 import {
   ensureRuntimeContentFile,
   ensureSeedUploads,
@@ -439,8 +439,15 @@ function ensureProjectsInBothLocales(content: SiteContent) {
   const enIds = new Set(en.performances.map(({ id }) => id));
   const missingInKorean = en.performances.filter(({ id }) => id && !koIds.has(id));
   const missingInEnglish = ko.performances.filter(({ id }) => id && !enIds.has(id));
-  ko.performances = sortPerformances([...ko.performances, ...missingInKorean]);
-  en.performances = sortPerformances([...en.performances, ...missingInEnglish]);
+  function sortWithNormalizedDates(projects: PerformanceItem[]) {
+    return sortPerformances(projects.map((project) => {
+      const date = normalizeProjectDate(project.date);
+      return date === undefined || date === project.date ? project : { ...project, date };
+    }));
+  }
+
+  ko.performances = sortWithNormalizedDates([...ko.performances, ...missingInKorean]);
+  en.performances = sortWithNormalizedDates([...en.performances, ...missingInEnglish]);
 }
 
 export async function saveContent(content: SiteContent): Promise<void> {
